@@ -56,10 +56,11 @@ object WidgetRenderer {
             val base = levelColor(context, state.percent)
             val light = blend(base, Color.WHITE, 0.35f)
             // Gradient runs along the ring: light at the start, full colour at the end.
+            // The unused part of the circle goes back to light, so the start cap has no visible seam.
             val shader = SweepGradient(
                 cx, ringCy,
-                intArrayOf(a(light), a(base), a(base)),
-                floatArrayOf(0f, 0.75f, 1f),
+                intArrayOf(a(light), a(base), a(light), a(light)),
+                floatArrayOf(0f, 0.75f, 0.97f, 1f),
             )
             val m = Matrix()
             m.postRotate(RING_START, cx, ringCy)
