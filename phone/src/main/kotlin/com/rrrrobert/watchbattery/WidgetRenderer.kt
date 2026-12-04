@@ -69,7 +69,8 @@ object WidgetRenderer {
                 style = Paint.Style.STROKE
                 strokeWidth = stroke
                 strokeCap = Paint.Cap.ROUND
-                this.shader = shader
+                // With "icon uses the ring color" on, the ring is one flat color to match the icon.
+                if (Prefs.iconMatchesRing(context)) color = a(base) else this.shader = shader
             }
             c.drawArc(oval, RING_START, RING_SWEEP * state.percent / 100f, false, progress)
         }
