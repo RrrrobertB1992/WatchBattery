@@ -75,7 +75,8 @@ object WidgetRenderer {
         }
 
         // Watch icon in the middle of the ring
-        drawWatch(c, cx, ringCy, s, a(Color.WHITE))
+        val iconColor = if (state != null && Prefs.iconMatchesRing(context)) levelColor(context, state.percent) else Color.WHITE
+        drawWatch(c, cx, ringCy, s, a(iconColor))
         if (state?.charging == true) drawBolt(c, cx, ringCy, s * 0.10f, s * 0.19f, a(BOLT))
 
         // Percentage below the ring

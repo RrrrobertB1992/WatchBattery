@@ -51,4 +51,8 @@ object Prefs {
     fun setColorMid(c: Context, v: Int) = sp(c).edit().putInt("colMid", v).apply()
     fun setColorLow(c: Context, v: Int) = sp(c).edit().putInt("colLow", v).apply()
     fun resetColors(c: Context) = sp(c).edit().remove("colHigh").remove("colMid").remove("colLow").apply()
+
+    /** When true the watch icon is drawn in the ring's current color instead of white. */
+    fun iconMatchesRing(c: Context): Boolean = sp(c).getBoolean("iconMatch", false)
+    fun setIconMatchesRing(c: Context, v: Boolean) = sp(c).edit().putBoolean("iconMatch", v).apply()
 }

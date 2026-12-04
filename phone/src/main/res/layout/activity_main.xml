@@ -115,6 +115,13 @@
             <Button android:id="@+id/btnLow" style="@style/ColorButton" />
         </LinearLayout>
 
+        <CheckBox
+            android:id="@+id/cbIconColor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Watch icon uses the ring color" />
+
         <Button
             android:id="@+id/btnResetColors"
             android:layout_width="wrap_content"

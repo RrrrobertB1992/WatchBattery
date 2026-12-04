@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.GridLayout
 import android.widget.LinearLayout
@@ -120,6 +121,12 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnResetColors).setOnClickListener {
             Prefs.resetColors(this)
             colorsChanged()
+        }
+        val iconBox = findViewById<CheckBox>(R.id.cbIconColor)
+        iconBox.isChecked = Prefs.iconMatchesRing(this)
+        iconBox.setOnCheckedChangeListener { _, checked ->
+            Prefs.setIconMatchesRing(this, checked)
+            BatteryWidgetProvider.updateAll(this)
         }
         showColors()
     }
