@@ -4,6 +4,16 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- Fills the whole cell, whatever its shape; opacity is set from the app. -->
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg" />
+
+    <!-- Square gauge, scaled to fit and centered in the cell. -->
     <ImageView
         android:id="@+id/widget_image"
         android:layout_width="match_parent"

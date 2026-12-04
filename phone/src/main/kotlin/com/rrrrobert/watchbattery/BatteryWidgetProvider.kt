@@ -36,7 +36,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_REFRESH = "com.rrrrobert.watchbattery.REFRESH"
-        private const val MAX_BITMAP_SIDE = 400
+        private const val BITMAP_SIDE = 360
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -45,22 +45,10 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         }
 
         private fun update(context: Context, manager: AppWidgetManager, id: Int) {
-            val options = manager.getAppWidgetOptions(id)
-            val density = context.resources.displayMetrics.density
-            val wDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: 72
-            val hDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0).takeIf { it > 0 } ?: 72
-            var w = (wDp * density).toInt().coerceAtLeast(64)
-            var h = (hDp * density).toInt().coerceAtLeast(64)
-            val longest = maxOf(w, h)
-            if (longest > MAX_BITMAP_SIDE) { // keep the RemoteViews bitmap small
-                val k = MAX_BITMAP_SIDE.toFloat() / longest
-                w = (w * k).toInt()
-                h = (h * k).toInt()
-            }
-
-            val bitmap = WidgetRenderer.render(context, Prefs.state(context), w, h)
+            val bitmap = WidgetRenderer.render(context, Prefs.state(context), BITMAP_SIDE)
             val views = RemoteViews(context.packageName, R.layout.widget_battery)
             views.setImageViewBitmap(R.id.widget_image, bitmap)
+            views.setInt(R.id.widget_bg, "setImageAlpha", Prefs.bgAlpha(context) * 255 / 100)
 
             val tap = Intent(context, BatteryWidgetProvider::class.java).setAction(ACTION_REFRESH)
             val pi = PendingIntent.getBroadcast(
