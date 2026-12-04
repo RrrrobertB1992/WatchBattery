@@ -67,7 +67,65 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Add the widget from Nova: long-press the home screen, Widgets, Watch Battery. Tap the widget to refresh it. For reliable updates set this app's battery usage to Unrestricted, and open the watch app once."
+            android:text="Colors"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvMidThreshold"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <SeekBar
+            android:id="@+id/sbMid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="95"
+            android:min="5" />
+
+        <TextView
+            android:id="@+id/tvLowThreshold"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
+
+        <SeekBar
+            android:id="@+id/sbLow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="94"
+            android:min="1" />
+
+        <LinearLayout style="@style/ColorRow">
+            <TextView android:id="@+id/tvHighLabel" style="@style/ColorRowLabel" />
+            <View android:id="@+id/swHigh" style="@style/ColorSwatch" />
+            <Button android:id="@+id/btnHigh" style="@style/ColorButton" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/ColorRow">
+            <TextView android:id="@+id/tvMidLabel" style="@style/ColorRowLabel" />
+            <View android:id="@+id/swMid" style="@style/ColorSwatch" />
+            <Button android:id="@+id/btnMid" style="@style/ColorButton" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/ColorRow">
+            <TextView android:id="@+id/tvLowLabel" style="@style/ColorRowLabel" />
+            <View android:id="@+id/swLow" style="@style/ColorSwatch" />
+            <Button android:id="@+id/btnLow" style="@style/ColorButton" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnResetColors"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reset colors" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Add the widget from your launcher's widget list (usually long-press the home screen, then Widgets, then Watch Battery). Tap the widget to refresh it. For reliable updates set this app's battery usage to Unrestricted, and open the watch app once."
             android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

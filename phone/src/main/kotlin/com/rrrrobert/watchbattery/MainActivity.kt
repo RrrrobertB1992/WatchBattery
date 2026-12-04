@@ -1,11 +1,17 @@
 package com.rrrrobert.watchbattery
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
+import android.widget.GridLayout
+import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
@@ -15,6 +21,9 @@ class MainActivity : Activity() {
     private lateinit var tvStatus: TextView
     private lateinit var tvAge: TextView
     private lateinit var tvOpacity: TextView
+    private lateinit var sbMid: SeekBar
+    private lateinit var sbLow: SeekBar
+    private val dp get() = resources.displayMetrics.density
 
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> runOnUiThread { showState() } }
 
@@ -58,6 +67,8 @@ class MainActivity : Activity() {
             override fun onStopTrackingTouch(sb: SeekBar) {}
         })
 
+        setupColors()
+
         Scheduler.ensure(this)
     }
 
@@ -70,6 +81,132 @@ class MainActivity : Activity() {
     override fun onStop() {
         Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(listener)
         super.onStop()
+    }
+
+    // ---- Colors and thresholds ----
+
+    private fun setupColors() {
+        sbMid = findViewById(R.id.sbMid)
+        sbLow = findViewById(R.id.sbLow)
+        sbMid.progress = Prefs.midThreshold(this)
+        sbLow.progress = Prefs.lowThreshold(this)
+
+        sbMid.setOnSeekBarChangeListener(onUserChange { p ->
+            Prefs.setMidThreshold(this, p)
+            if (Prefs.lowThreshold(this) >= p) {
+                Prefs.setLowThreshold(this, p - 1)
+                sbLow.progress = p - 1
+            }
+            colorsChanged()
+        })
+        sbLow.setOnSeekBarChangeListener(onUserChange { p ->
+            Prefs.setLowThreshold(this, p)
+            if (Prefs.midThreshold(this) <= p) {
+                Prefs.setMidThreshold(this, p + 1)
+                sbMid.progress = p + 1
+            }
+            colorsChanged()
+        })
+
+        findViewById<Button>(R.id.btnHigh).setOnClickListener {
+            pickColor("Normal color", Prefs.colorHigh(this)) { Prefs.setColorHigh(this, it); colorsChanged() }
+        }
+        findViewById<Button>(R.id.btnMid).setOnClickListener {
+            pickColor("Medium color", Prefs.colorMid(this)) { Prefs.setColorMid(this, it); colorsChanged() }
+        }
+        findViewById<Button>(R.id.btnLow).setOnClickListener {
+            pickColor("Low color", Prefs.colorLow(this)) { Prefs.setColorLow(this, it); colorsChanged() }
+        }
+        findViewById<Button>(R.id.btnResetColors).setOnClickListener {
+            Prefs.resetColors(this)
+            colorsChanged()
+        }
+        showColors()
+    }
+
+    private fun colorsChanged() {
+        showColors()
+        BatteryWidgetProvider.updateAll(this)
+    }
+
+    private fun showColors() {
+        val mid = Prefs.midThreshold(this)
+        val low = Prefs.lowThreshold(this)
+        findViewById<TextView>(R.id.tvMidThreshold).text = "Medium color at or below: $mid%"
+        findViewById<TextView>(R.id.tvLowThreshold).text = "Low color at or below: $low%"
+        findViewById<TextView>(R.id.tvHighLabel).text = "Normal (above $mid%)"
+        findViewById<TextView>(R.id.tvMidLabel).text = "Medium (${low + 1}% to $mid%)"
+        findViewById<TextView>(R.id.tvLowLabel).text = "Low ($low% and below)"
+        findViewById<View>(R.id.swHigh).background = swatch(Prefs.colorHigh(this))
+        findViewById<View>(R.id.swMid).background = swatch(Prefs.colorMid(this))
+        findViewById<View>(R.id.swLow).background = swatch(Prefs.colorLow(this))
+    }
+
+    private fun swatch(color: Int) = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = 8 * dp
+        setColor(color)
+        setStroke((1 * dp).toInt(), Color.argb(90, 128, 128, 128))
+    }
+
+    private fun onUserChange(action: (Int) -> Unit) = object : SeekBar.OnSeekBarChangeListener {
+        override fun onProgressChanged(sb: SeekBar, progress: Int, fromUser: Boolean) {
+            if (fromUser) action(progress)
+        }
+        override fun onStartTrackingTouch(sb: SeekBar) {}
+        override fun onStopTrackingTouch(sb: SeekBar) {}
+    }
+
+    private val palette = listOf(
+        "#00C853", "#76FF03", "#00BFA5", "#00B8D4", "#2979FF",
+        "#304FFE", "#7C4DFF", "#D500F9", "#FF4081", "#F44336",
+        "#FF6D00", "#FFB300", "#FFEA00", "#FFFFFF", "#B0BEC5",
+    ).map { Color.parseColor(it) }
+
+    private fun pickColor(title: String, current: Int, onPick: (Int) -> Unit) {
+        val pad = (16 * dp).toInt()
+        val m = (4 * dp).toInt()
+        val size = (44 * dp).toInt()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, 0)
+        }
+        val grid = GridLayout(this).apply { columnCount = 5 }
+        var dialog: AlertDialog? = null
+        for (color in palette) {
+            val v = View(this)
+            v.background = swatch(color)
+            val lp = GridLayout.LayoutParams()
+            lp.width = size
+            lp.height = size
+            lp.setMargins(m, m, m, m)
+            v.layoutParams = lp
+            v.setOnClickListener {
+                onPick(color)
+                dialog?.dismiss()
+            }
+            grid.addView(v)
+        }
+        val hex = EditText(this).apply {
+            hint = "Custom, like #3399FF"
+            setSingleLine()
+            setText(String.format("#%06X", current and 0xFFFFFF))
+        }
+        root.addView(grid)
+        root.addView(hex)
+        dialog = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(root)
+            .setPositiveButton("Use custom") { _, _ ->
+                try {
+                    onPick(Color.parseColor(hex.text.toString().trim()))
+                } catch (e: IllegalArgumentException) {
+                    Toast.makeText(this, "Not a valid color. Use a form like #3399FF.", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .create()
+        dialog?.show()
     }
 
     private fun showOpacity(p: Int) {

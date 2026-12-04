@@ -1,7 +1,8 @@
 # Watch Battery widget
 
-A 1x1 home-screen widget (works with Nova Launcher) showing your Galaxy Watch's battery as a semicircle gauge,
-with the percentage inside and a bolt next to a small watch icon while it charges.
+A home-screen widget (works with any launcher that supports widgets) showing your Galaxy Watch's battery as a ring gauge,
+with a watch icon in the middle, the percentage underneath, and a bolt inside the icon while it charges.
+The ring color changes with the level, and the thresholds and colors are configurable in the app.
 
 - `wear/`  – watch app. Reads its battery and sends it to the phone over the Wear Data Layer.
 - `phone/` – phone app. Receives the reading, draws the widget bitmap, schedules refreshes, settings screen.
@@ -23,7 +24,7 @@ Phone and watch apps share the application id `com.rrrrobert.watchbattery` and m
 With more than one device attached, pick one: `ANDROID_SERIAL=<serial> ./gradlew :wear:installDebug`
 (or just open the folder in Android Studio and run each module on its device).
 
-Then: open the watch app once, open the phone app, add the "Watch battery" widget from Nova's widget list.
+Then: open the watch app once, open the phone app, add the "Watch battery" widget from your launcher's widget list.
 On the phone set the app's battery usage to Unrestricted so refreshes aren't delayed.
 
 ## Building on GitHub

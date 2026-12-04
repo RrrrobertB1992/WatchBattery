@@ -19,9 +19,6 @@ import kotlin.math.max
  * All geometry is relative to [s], the shorter side, so any widget size looks the same.
  */
 object WidgetRenderer {
-    private val GREEN = Color.parseColor("#00C853")
-    private val AMBER = Color.parseColor("#FFB300")
-    private val RED = Color.parseColor("#F44336")
     private val BOLT = Color.parseColor("#69F0AE")
 
     private const val RING_START = 135f   // bottom-left
@@ -56,7 +53,7 @@ object WidgetRenderer {
         c.drawArc(oval, RING_START, RING_SWEEP, false, track)
 
         if (state != null && state.percent > 0) {
-            val base = levelColor(state.percent)
+            val base = levelColor(context, state.percent)
             val light = blend(base, Color.WHITE, 0.35f)
             // Gradient runs along the ring: light at the start, full colour at the end.
             val shader = SweepGradient(
@@ -94,10 +91,10 @@ object WidgetRenderer {
         return bitmap
     }
 
-    private fun levelColor(percent: Int) = when {
-        percent <= 15 -> RED
-        percent <= 40 -> AMBER
-        else -> GREEN
+    private fun levelColor(context: Context, percent: Int) = when {
+        percent <= Prefs.lowThreshold(context) -> Prefs.colorLow(context)
+        percent <= Prefs.midThreshold(context) -> Prefs.colorMid(context)
+        else -> Prefs.colorHigh(context)
     }
 
     private fun blend(c1: Int, c2: Int, t: Float): Int {

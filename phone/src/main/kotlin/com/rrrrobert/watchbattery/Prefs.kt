@@ -2,6 +2,7 @@ package com.rrrrobert.watchbattery
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.graphics.Color
 
 data class WatchState(val percent: Int, val charging: Boolean, val time: Long)
 
@@ -36,4 +37,18 @@ object Prefs {
     /** Widget background opacity, 0..100. */
     fun bgAlpha(c: Context): Int = sp(c).getInt(K_BG, 75)
     fun setBgAlpha(c: Context, a: Int) = sp(c).edit().putInt(K_BG, a).apply()
+
+    // Level thresholds: at or below [midThreshold] the "medium" colour is used, at or below [lowThreshold] the "low" one.
+    fun midThreshold(c: Context): Int = sp(c).getInt("mid", 40)
+    fun lowThreshold(c: Context): Int = sp(c).getInt("low", 15)
+    fun setMidThreshold(c: Context, v: Int) = sp(c).edit().putInt("mid", v).apply()
+    fun setLowThreshold(c: Context, v: Int) = sp(c).edit().putInt("low", v).apply()
+
+    fun colorHigh(c: Context): Int = sp(c).getInt("colHigh", Color.parseColor("#00C853"))
+    fun colorMid(c: Context): Int = sp(c).getInt("colMid", Color.parseColor("#FFB300"))
+    fun colorLow(c: Context): Int = sp(c).getInt("colLow", Color.parseColor("#F44336"))
+    fun setColorHigh(c: Context, v: Int) = sp(c).edit().putInt("colHigh", v).apply()
+    fun setColorMid(c: Context, v: Int) = sp(c).edit().putInt("colMid", v).apply()
+    fun setColorLow(c: Context, v: Int) = sp(c).edit().putInt("colLow", v).apply()
+    fun resetColors(c: Context) = sp(c).edit().remove("colHigh").remove("colMid").remove("colLow").apply()
 }
