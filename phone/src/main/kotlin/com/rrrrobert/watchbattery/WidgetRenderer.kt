@@ -4,22 +4,28 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.SweepGradient
 import android.graphics.Typeface
 import kotlin.math.max
 
 /**
- * Draws the widget: a semicircle gauge with the percentage inside it and a small
- * watch glyph (plus a lightning bolt while charging) underneath.
+ * Draws the widget: a 270 degree ring (open at the bottom) filled with a gradient,
+ * a round watch icon in the middle (with a bolt inside it while charging),
+ * and the percentage underneath.
  * All geometry is relative to [s], the shorter side, so any widget size looks the same.
  */
 object WidgetRenderer {
-    private val GREEN = Color.parseColor("#4CAF50")
+    private val GREEN = Color.parseColor("#00C853")
     private val AMBER = Color.parseColor("#FFB300")
     private val RED = Color.parseColor("#F44336")
     private val BOLT = Color.parseColor("#69F0AE")
+
+    private const val RING_START = 135f   // bottom-left
+    private const val RING_SWEEP = 270f   // clockwise over the top to bottom-right
 
     fun render(context: Context, state: WatchState?, w: Int, h: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -41,43 +47,54 @@ object WidgetRenderer {
         val dim = if (stale) 0.5f else 1f
         fun a(color: Int) = Color.argb((Color.alpha(color) * dim).toInt(), Color.red(color), Color.green(color), Color.blue(color))
 
-        // Gauge
-        val stroke = s * 0.10f
-        val radius = s * 0.36f
-        val cy = oy + s * 0.60f
-        val oval = RectF(cx - radius, cy - radius, cx + radius, cy + radius)
-        val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        // Ring
+        val ringCy = oy + s * 0.42f
+        val stroke = s * 0.085f
+        val radius = s * 0.27f
+        val oval = RectF(cx - radius, ringCy - radius, cx + radius, ringCy + radius)
+        val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = stroke
             strokeCap = Paint.Cap.ROUND
+            color = a(Color.argb(70, 255, 255, 255))
         }
-        arc.color = a(Color.argb(70, 255, 255, 255))
-        c.drawArc(oval, 180f, 180f, false, arc)
-        if (state != null) {
-            val sweep = 180f * state.percent / 100f
-            if (sweep > 0.5f) {
-                arc.color = a(levelColor(state.percent))
-                c.drawArc(oval, 180f, sweep.coerceAtLeast(1f), false, arc)
+        c.drawArc(oval, RING_START, RING_SWEEP, false, track)
+
+        if (state != null && state.percent > 0) {
+            val base = levelColor(state.percent)
+            val light = blend(base, Color.WHITE, 0.35f)
+            // Gradient runs along the ring: light at the start, full colour at the end.
+            val shader = SweepGradient(
+                cx, ringCy,
+                intArrayOf(a(light), a(base), a(base)),
+                floatArrayOf(0f, 0.75f, 1f),
+            )
+            val m = Matrix()
+            m.postRotate(RING_START, cx, ringCy)
+            shader.setLocalMatrix(m)
+            val progress = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+                strokeCap = Paint.Cap.ROUND
+                this.shader = shader
             }
+            c.drawArc(oval, RING_START, RING_SWEEP * state.percent / 100f, false, progress)
         }
 
-        // Percentage, sitting just above the gauge baseline
+        // Watch icon in the middle of the ring
+        drawWatch(c, cx, ringCy, s, a(Color.WHITE))
+        if (state?.charging == true) drawBolt(c, cx, ringCy, s * 0.05f, s * 0.095f, a(BOLT))
+
+        // Percentage below the ring
         val label = state?.let { "${it.percent}%" } ?: "--"
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.DEFAULT_BOLD
             textAlign = Paint.Align.CENTER
-            textSize = if (label.length >= 4) s * 0.19f else s * 0.23f
+            textSize = if (label.length >= 4) s * 0.18f else s * 0.21f
             color = a(Color.WHITE)
             setShadowLayer(s * 0.02f, 0f, s * 0.01f, Color.argb(120, 0, 0, 0))
         }
-        c.drawText(label, cx, cy - s * 0.06f, text)
-
-        // Icons below the baseline
-        val iconY = oy + s * 0.77f
-        val charging = state?.charging == true
-        val watchX = if (charging) cx - s * 0.075f else cx
-        drawWatch(c, watchX, iconY, s, a(Color.argb(230, 255, 255, 255)))
-        if (charging) drawBolt(c, cx + s * 0.075f, iconY, s, a(BOLT))
+        c.drawText(label, cx, oy + s * 0.91f, text)
 
         return bitmap
     }
@@ -88,27 +105,34 @@ object WidgetRenderer {
         else -> GREEN
     }
 
+    private fun blend(c1: Int, c2: Int, t: Float): Int {
+        fun mix(x: Int, y: Int) = (x + (y - x) * t).toInt().coerceIn(0, 255)
+        return Color.rgb(
+            mix(Color.red(c1), Color.red(c2)),
+            mix(Color.green(c1), Color.green(c2)),
+            mix(Color.blue(c1), Color.blue(c2)),
+        )
+    }
+
+    /** Round watch: a thick ring for the body with a strap above and below. The inside stays hollow. */
     private fun drawWatch(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
+        val bodyStroke = s * 0.03f
+        val bodyR = s * 0.085f
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
             style = Paint.Style.STROKE
-            strokeWidth = s * 0.02f
-            strokeJoin = Paint.Join.ROUND
+            strokeWidth = bodyStroke
         }
-        val bodyW = s * 0.10f
-        val bodyH = s * 0.12f
-        val body = RectF(x - bodyW / 2, y - bodyH / 2, x + bodyW / 2, y + bodyH / 2)
-        c.drawRoundRect(body, s * 0.03f, s * 0.03f, p)
-        val strapW = s * 0.06f
-        val strapH = s * 0.035f
+        c.drawCircle(x, y, bodyR, p)
         p.style = Paint.Style.FILL
-        c.drawRect(x - strapW / 2, body.top - strapH, x + strapW / 2, body.top - s * 0.005f, p)
-        c.drawRect(x - strapW / 2, body.bottom + s * 0.005f, x + strapW / 2, body.bottom + strapH, p)
+        val strapW = s * 0.075f
+        val strapH = s * 0.055f
+        val r = s * 0.018f
+        c.drawRoundRect(RectF(x - strapW / 2, y - bodyR - strapH, x + strapW / 2, y - bodyR), r, r, p)
+        c.drawRoundRect(RectF(x - strapW / 2, y + bodyR, x + strapW / 2, y + bodyR + strapH), r, r, p)
     }
 
-    private fun drawBolt(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
-        val bw = s * 0.11f
-        val bh = s * 0.19f
+    private fun drawBolt(c: Canvas, x: Float, y: Float, bw: Float, bh: Float, color: Int) {
         val pts = arrayOf(
             0.62f to 0.00f, 0.12f to 0.55f, 0.45f to 0.55f,
             0.38f to 1.00f, 0.88f to 0.42f, 0.55f to 0.42f,
