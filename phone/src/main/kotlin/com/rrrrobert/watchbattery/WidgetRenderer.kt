@@ -78,7 +78,7 @@ object WidgetRenderer {
 
         // Watch icon in the middle of the ring
         drawWatch(c, cx, ringCy, s, a(Color.WHITE))
-        if (state?.charging == true) drawBolt(c, cx, ringCy, s * 0.055f, s * 0.105f, a(BOLT))
+        if (state?.charging == true) drawBolt(c, cx, ringCy, s * 0.08f, s * 0.15f, a(BOLT))
 
         // Percentage below the ring
         val label = state?.let { "${it.percent}%" } ?: "--"
@@ -111,8 +111,8 @@ object WidgetRenderer {
 
     /** Round watch: a thick ring for the body with a strap above and below. The inside stays hollow. */
     private fun drawWatch(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
-        val bodyStroke = s * 0.034f
-        val bodyR = s * 0.095f
+        val bodyStroke = s * 0.045f
+        val bodyR = s * 0.125f
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
             style = Paint.Style.STROKE
@@ -120,8 +120,8 @@ object WidgetRenderer {
         }
         c.drawCircle(x, y, bodyR, p)
         p.style = Paint.Style.FILL
-        val strapW = s * 0.085f
-        val strapH = s * 0.06f
+        val strapW = s * 0.11f
+        val strapH = s * 0.07f
         val r = s * 0.018f
         c.drawRoundRect(RectF(x - strapW / 2, y - bodyR - strapH, x + strapW / 2, y - bodyR), r, r, p)
         c.drawRoundRect(RectF(x - strapW / 2, y + bodyR, x + strapW / 2, y + bodyR + strapH), r, r, p)
