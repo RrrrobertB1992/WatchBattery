@@ -34,6 +34,6 @@ object Prefs {
     fun setIntervalMinutes(c: Context, m: Int) = sp(c).edit().putInt(K_INTERVAL, m).apply()
 
     /** Widget background opacity, 0..100. */
-    fun bgAlpha(c: Context): Int = sp(c).getInt(K_BG, 55)
+    fun bgAlpha(c: Context): Int = sp(c).getInt(K_BG, 75)
     fun setBgAlpha(c: Context, a: Int) = sp(c).edit().putInt(K_BG, a).apply()
 }
