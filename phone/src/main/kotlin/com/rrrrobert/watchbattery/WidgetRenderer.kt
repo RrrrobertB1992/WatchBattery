@@ -1,6 +1,7 @@
 package com.rrrrobert.watchbattery
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -20,6 +21,8 @@ import kotlin.math.max
  */
 object WidgetRenderer {
     private val BOLT = Color.parseColor("#69F0AE")
+    private val BOLT_DARK = Color.parseColor("#00A152")
+    private val DARK_FG = Color.parseColor("#1B1B1F")
 
     private const val RING_START = 135f   // bottom-left
     private const val RING_SWEEP = 270f   // clockwise over the top to bottom-right
@@ -37,6 +40,10 @@ object WidgetRenderer {
         val staleAfterMs = max(Prefs.intervalMinutes(context) * 3, 60) * 60_000L
         val stale = state == null || System.currentTimeMillis() - state.time > staleAfterMs
         val dim = if (stale) 0.5f else 1f
+        // Automatic contrast: on a mostly transparent background the widget sits on the wallpaper, so
+        // use dark text in the system light theme and white in dark theme. A solid plate is always dark.
+        val darkText = Prefs.bgAlpha(context) < 40 && !isNightMode(context)
+        val fg = if (darkText) DARK_FG else Color.WHITE
         fun a(color: Int) = Color.argb((Color.alpha(color) * dim).toInt(), Color.red(color), Color.green(color), Color.blue(color))
 
         // Ring
@@ -48,7 +55,7 @@ object WidgetRenderer {
             style = Paint.Style.STROKE
             strokeWidth = stroke
             strokeCap = Paint.Cap.ROUND
-            color = a(Color.argb(70, 255, 255, 255))
+            color = a(if (darkText) Color.argb(60, 0, 0, 0) else Color.argb(70, 255, 255, 255))
         }
         c.drawArc(oval, RING_START, RING_SWEEP, false, track)
 
@@ -76,9 +83,9 @@ object WidgetRenderer {
         }
 
         // Watch icon in the middle of the ring
-        val iconColor = if (state != null && Prefs.iconMatchesRing(context)) levelColor(context, state.percent) else Color.WHITE
+        val iconColor = if (state != null && Prefs.iconMatchesRing(context)) levelColor(context, state.percent) else fg
         drawWatch(c, cx, ringCy, s, a(iconColor))
-        if (state?.charging == true) drawBolt(c, cx, ringCy, s * 0.10f, s * 0.19f, a(BOLT))
+        if (state?.charging == true) drawBolt(c, cx, ringCy, s * 0.10f, s * 0.19f, a(if (darkText) BOLT_DARK else BOLT))
 
         // Percentage below the ring
         val label = state?.let { "${it.percent}%" } ?: "--"
@@ -86,13 +93,16 @@ object WidgetRenderer {
             typeface = Typeface.DEFAULT_BOLD
             textAlign = Paint.Align.CENTER
             textSize = if (label.length >= 4) s * 0.21f else s * 0.25f
-            color = a(Color.WHITE)
-            setShadowLayer(s * 0.02f, 0f, s * 0.01f, Color.argb(120, 0, 0, 0))
+            color = a(fg)
+            setShadowLayer(s * 0.02f, 0f, s * 0.01f, if (darkText) Color.argb(90, 255, 255, 255) else Color.argb(120, 0, 0, 0))
         }
         c.drawText(label, cx, oy + s * 0.94f, text)
 
         return bitmap
     }
+
+    private fun isNightMode(context: Context): Boolean =
+        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
     private fun levelColor(context: Context, percent: Int) = when {
         percent <= Prefs.lowThreshold(context) -> Prefs.colorLow(context)
