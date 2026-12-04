@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/tvAge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnRefresh"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Refresh now" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Update every"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgInterval"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rb15" android:tag="15" android:text="15 minutes" />
+            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rb30" android:tag="30" android:text="30 minutes" />
+            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rb60" android:tag="60" android:text="1 hour" />
+            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rb120" android:tag="120" android:text="2 hours" />
+            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rb240" android:tag="240" android:text="4 hours" />
+        </RadioGroup>
+
+        <TextView
+            android:id="@+id/tvOpacity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <SeekBar
+            android:id="@+id/sbOpacity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Add the widget from Nova: long-press the home screen, Widgets, Watch Battery. Tap the widget to refresh it. For reliable updates set this app's battery usage to Unrestricted, and open the watch app once."
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>
