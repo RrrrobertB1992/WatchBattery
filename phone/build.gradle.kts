@@ -12,8 +12,8 @@ android {
         applicationId = "com.rrrrobert.watchbattery"
         minSdk = 30
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
     }
 
     // CI supplies a stable keystore via env vars so every build is signed with the same key

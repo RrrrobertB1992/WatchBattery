@@ -11,17 +11,32 @@ import android.content.Intent
  */
 class PhonePowerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val bluetooth = intent.action == BluetoothDevice.ACTION_ACL_CONNECTED ||
-            intent.action == BluetoothDevice.ACTION_ACL_DISCONNECTED ||
-            intent.action == HEADSET_STATE || intent.action == A2DP_STATE
-        if (bluetooth) {
-            if (!Prefs.showHeadset(context)) return
-            BatteryWidgetProvider.updateAll(context)
-            // A headset needs a moment after connecting before it reports its battery.
-            Scheduler.refreshSoon(context)
-        } else if (Prefs.showPhone(context)) {
-            BatteryWidgetProvider.updateAll(context)
+        val action = intent.action ?: return
+        val bluetooth = action == BluetoothDevice.ACTION_ACL_CONNECTED ||
+            action == BluetoothDevice.ACTION_ACL_DISCONNECTED ||
+            action == HEADSET_STATE || action == A2DP_STATE
+        if (!bluetooth) {
+            if (Prefs.showPhone(context)) BatteryWidgetProvider.updateAll(context)
+            return
         }
+        Prefs.setLastBluetoothEvent(context, action.substringAfterLast('.'))
+        if (!Prefs.showHeadset(context)) return
+
+        // The connection state and battery value settle a moment after the event, so redraw a few times.
+        val app = context.applicationContext
+        val pending = goAsync()
+        Thread {
+            try {
+                BatteryWidgetProvider.updateAll(app)
+                Thread.sleep(3_000)
+                BatteryWidgetProvider.updateAll(app)
+                Thread.sleep(6_000)
+                BatteryWidgetProvider.updateAll(app)
+            } catch (e: Exception) {
+            } finally {
+                pending.finish()
+            }
+        }.start()
     }
 
     private companion object {

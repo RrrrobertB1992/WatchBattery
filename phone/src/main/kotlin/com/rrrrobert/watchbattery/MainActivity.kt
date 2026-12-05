@@ -155,6 +155,7 @@ class MainActivity : Activity() {
     private fun showHeadsetStatus() {
         val tv = findViewById<TextView>(R.id.tvHeadset)
         val name = Prefs.headsetName(this)
+        val last = Prefs.lastBluetoothEvent(this)?.let { "\nLast Bluetooth event: $it" } ?: "\nNo Bluetooth events received yet."
         tv.text = when {
             name == null -> "No headphones chosen."
             !HeadphoneBattery.hasPermission(this) -> "$name: Bluetooth permission needed."
@@ -162,7 +163,7 @@ class MainActivity : Activity() {
                 val level = Prefs.headsetAddress(this)?.let { HeadphoneBattery.level(this, it) }
                 if (level != null) "$name: $level%" else "$name: not connected, or it does not report a battery level."
             }
-        }
+        } + last
     }
 
     // ---- Colors and thresholds ----

@@ -69,6 +69,15 @@ object Prefs {
     fun setHeadset(c: Context, address: String, name: String) =
         sp(c).edit().putString("headsetAddress", address).putString("headsetName", name).apply()
 
+    /** For troubleshooting: the last Bluetooth connection event the app was woken for. */
+    fun setLastBluetoothEvent(c: Context, name: String) =
+        sp(c).edit().putString("lastBtEvent", name).putLong("lastBtEventTime", System.currentTimeMillis()).apply()
+    fun lastBluetoothEvent(c: Context): String? {
+        val name = sp(c).getString("lastBtEvent", null) ?: return null
+        val t = sp(c).getLong("lastBtEventTime", 0L)
+        return "$name at " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(t))
+    }
+
     /** "ring" or "fill". */
     fun style(c: Context): String = sp(c).getString("style", "ring") ?: "ring"
     fun setStyle(c: Context, v: String) = sp(c).edit().putString("style", v).apply()
