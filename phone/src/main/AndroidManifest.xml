@@ -19,7 +19,7 @@
         <receiver
             android:name=".BatteryWidgetProvider"
             android:exported="true"
-            android:label="Watch battery (ring)">
+            android:label="Battery">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -28,16 +28,17 @@
                 android:resource="@xml/battery_widget_info" />
         </receiver>
 
+
+        <!-- Redraws the widget when the phone is plugged in or unplugged. -->
         <receiver
-            android:name=".BatteryFillWidgetProvider"
-            android:exported="true"
-            android:label="Watch battery (fill)">
+            android:name=".PhonePowerReceiver"
+            android:exported="false">
             <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+                <action android:name="android.intent.action.BATTERY_LOW" />
+                <action android:name="android.intent.action.BATTERY_OKAY" />
             </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/battery_fill_widget_info" />
         </receiver>
 
         <!-- Receives the watch's battery DataItem even when the app is not running. -->

@@ -33,6 +33,50 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
+            android:text="Widget shows"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <CheckBox
+            android:id="@+id/cbShowWatch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Watch battery" />
+
+        <CheckBox
+            android:id="@+id/cbShowPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Phone battery" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="After turning one on or off, resize the widget to fit (two side by side need a wide widget, or a tall one to stack)."
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Style"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rbRing" android:text="Ring" />
+            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rbFill" android:layout_marginStart="24dp" android:text="Fill" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
             android:text="Update every"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -120,7 +164,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Watch icon uses the ring color" />
+            android:text="Icon uses the gauge color (flat, no gradient)" />
 
         <Button
             android:id="@+id/btnResetColors"
@@ -132,7 +176,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Add the widget from your launcher's widget list (usually long-press the home screen, then Widgets, then Watch Battery). Tap the widget to refresh it. For reliable updates set this app's battery usage to Unrestricted, and open the watch app once."
+            android:text="Add the widget from your launcher's widget list (usually long-press the home screen, then Widgets, then Battery). Tap the widget to refresh it. For reliable updates set this app's battery usage to Unrestricted, and open the watch app once."
             android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

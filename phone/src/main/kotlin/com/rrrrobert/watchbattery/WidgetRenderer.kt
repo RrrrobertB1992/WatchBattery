@@ -5,48 +5,79 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.SweepGradient
 import android.graphics.Typeface
 import kotlin.math.max
 
+enum class Device { WATCH, PHONE }
+
 /**
- * Draws the widget: a 270 degree ring (open at the bottom) filled with a gradient,
- * a round watch icon in the middle (with a bolt inside it while charging),
- * and the percentage underneath.
- * All geometry is relative to [s], the shorter side, so any widget size looks the same.
+ * Draws the widget: one gauge per enabled device (watch, phone), side by side in a wide widget or stacked
+ * in a tall one. Each gauge is either a ring (open at the bottom, device icon in the middle) or a solid
+ * device icon that fills from the bottom, with the percentage underneath and a bolt while charging.
+ * Each gauge's geometry is relative to the shorter side of its cell, so any widget size looks the same.
  */
 object WidgetRenderer {
-    internal val BOLT = Color.parseColor("#69F0AE")
-    internal val BOLT_DARK = Color.parseColor("#00A152")
-    internal val DARK_FG = Color.parseColor("#1B1B1F")
+    private val BOLT = Color.parseColor("#69F0AE")
+    private val BOLT_DARK = Color.parseColor("#00A152")
+    private val DARK_FG = Color.parseColor("#1B1B1F")
 
     private const val RING_START = 135f   // bottom-left
     private const val RING_SWEEP = 270f   // clockwise over the top to bottom-right
 
-    /** Renders a transparent square bitmap; the widget background is a separate layer. */
-    fun render(context: Context, state: WatchState?, size: Int): Bitmap {
-        val w = size
-        val h = size
-        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    /** Renders a transparent bitmap of the given size; the widget background is a separate layer. */
+    fun render(context: Context, width: Int, height: Int): Bitmap {
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bitmap)
-        val s = minOf(w, h).toFloat()
-        val cx = w / 2f
-        val oy = (h - s) / 2f
 
-        val staleAfterMs = max(Prefs.intervalMinutes(context) * 3, 60) * 60_000L
-        val stale = state == null || System.currentTimeMillis() - state.time > staleAfterMs
-        val dim = if (stale) 0.5f else 1f
-        // Automatic contrast: on a mostly transparent background the widget sits on the wallpaper, so
-        // use dark text in the system light theme and white in dark theme. A solid plate is always dark.
+        val items = buildList {
+            if (Prefs.showWatch(context)) add(Device.WATCH to Prefs.state(context))
+            if (Prefs.showPhone(context)) add(Device.PHONE to PhoneBattery.read(context))
+        }.ifEmpty { listOf(Device.WATCH to Prefs.state(context)) }
+
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val n = items.size
+        val stacked = n > 1 && h > w
+        val cellW = if (n > 1 && !stacked) w / n else w
+        val cellH = if (stacked) h / n else h
+        val fill = Prefs.style(context) == "fill"
+        items.forEachIndexed { i, (device, state) ->
+            c.save()
+            c.translate(if (stacked) 0f else cellW * i, if (stacked) cellH * i else 0f)
+            if (fill) drawFill(c, context, device, state, cellW, cellH) else drawRing(c, context, device, state, cellW, cellH)
+            c.restore()
+        }
+        return bitmap
+    }
+
+    /** Colors and dimming shared by both styles. */
+    private class Look(context: Context, state: WatchState?) {
+        val dim: Float
         val darkText = Prefs.bgAlpha(context) < 40 && !isNightMode(context)
         val fg = if (darkText) DARK_FG else Color.WHITE
+        init {
+            val staleAfterMs = max(Prefs.intervalMinutes(context) * 3, 60) * 60_000L
+            val stale = state == null || System.currentTimeMillis() - state.time > staleAfterMs
+            dim = if (stale) 0.5f else 1f
+        }
         fun a(color: Int) = Color.argb((Color.alpha(color) * dim).toInt(), Color.red(color), Color.green(color), Color.blue(color))
+    }
 
-        // Ring
+    private fun drawRing(c: Canvas, context: Context, device: Device, state: WatchState?, w: Float, h: Float) {
+        val look = Look(context, state)
+        val s = minOf(w, h)
+        val cx = w / 2f
+        val oy = (h - s) / 2f
+        val darkText = look.darkText
+        fun a(color: Int) = look.a(color)
+
         val ringCy = oy + s * 0.40f
         val stroke = s * 0.09f
         val radius = s * 0.30f
@@ -76,41 +107,91 @@ object WidgetRenderer {
                 style = Paint.Style.STROKE
                 strokeWidth = stroke
                 strokeCap = Paint.Cap.ROUND
-                // With "icon uses the ring color" on, the ring is one flat color to match the icon.
+                // With "icon uses the gauge color" on, the ring is one flat color to match the icon.
                 if (Prefs.iconMatchesRing(context)) color = a(base) else this.shader = shader
             }
             c.drawArc(oval, RING_START, RING_SWEEP * state.percent / 100f, false, progress)
         }
 
-        // Watch icon in the middle of the ring
-        val iconColor = if (state != null && Prefs.iconMatchesRing(context)) levelColor(context, state.percent) else fg
-        drawWatch(c, cx, ringCy, s, a(iconColor))
+        val iconColor = if (state != null && Prefs.iconMatchesRing(context)) levelColor(context, state.percent) else look.fg
+        if (device == Device.WATCH) drawWatch(c, cx, ringCy, s, a(iconColor)) else drawPhone(c, cx, ringCy, s, a(iconColor))
         if (state?.charging == true) drawBolt(c, cx, ringCy, s * 0.10f, s * 0.19f, a(if (darkText) BOLT_DARK else BOLT))
 
-        // Percentage below the ring
+        drawLabel(c, state, cx, oy + s * 0.94f, s, look)
+    }
+
+    private fun drawFill(c: Canvas, context: Context, device: Device, state: WatchState?, w: Float, h: Float) {
+        val look = Look(context, state)
+        val s = minOf(w, h)
+        val cx = w / 2f
+        val oy = (h - s) / 2f
+        fun a(color: Int) = look.a(color)
+
+        // Solid device silhouette (overlapping shapes form one outline).
+        val cy = oy + s * 0.37f
+        val shape = Path()
+        val top: Float
+        val bottom: Float
+        if (device == Device.WATCH) {
+            val bodyR = s * 0.20f
+            val strapW = s * 0.22f
+            val strapH = s * 0.13f
+            top = cy - bodyR - strapH
+            bottom = cy + bodyR + strapH
+            val r = s * 0.03f
+            shape.addCircle(cx, cy, bodyR, Path.Direction.CW)
+            shape.addRoundRect(RectF(cx - strapW / 2, top, cx + strapW / 2, cy - bodyR + s * 0.04f), r, r, Path.Direction.CW)
+            shape.addRoundRect(RectF(cx - strapW / 2, cy + bodyR - s * 0.04f, cx + strapW / 2, bottom), r, r, Path.Direction.CW)
+        } else {
+            top = cy - s * 0.33f
+            bottom = cy + s * 0.33f
+            val pw = s * 0.36f
+            shape.addRoundRect(RectF(cx - pw / 2, top, cx + pw / 2, bottom), s * 0.07f, s * 0.07f, Path.Direction.CW)
+        }
+
+        val percent = state?.percent ?: 0
+        val fillTop = bottom - (bottom - top) * percent / 100f
+        c.save()
+        c.clipPath(shape)
+        c.drawRect(cx - s, top, cx + s, bottom, Paint().apply { color = a(look.fg) })
+        if (state != null && percent > 0) {
+            val base = levelColor(context, percent)
+            val light = blend(base, Color.WHITE, 0.35f)
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            if (Prefs.iconMatchesRing(context)) p.color = a(base)
+            else p.shader = LinearGradient(0f, fillTop, 0f, bottom, a(light), a(base), Shader.TileMode.CLAMP)
+            c.drawRect(cx - s, fillTop, cx + s, bottom + 1f, p)
+        }
+        c.restore()
+
+        // Dark so it reads on both the white and the colored part.
+        if (state?.charging == true) drawBolt(c, cx, cy, s * 0.13f, s * 0.25f, a(DARK_FG))
+
+        drawLabel(c, state, cx, oy + s * 0.94f, s, look)
+    }
+
+    private fun drawLabel(c: Canvas, state: WatchState?, cx: Float, baseline: Float, s: Float, look: Look) {
         val label = state?.let { "${it.percent}%" } ?: "--"
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.DEFAULT_BOLD
             textAlign = Paint.Align.CENTER
             textSize = if (label.length >= 4) s * 0.21f else s * 0.25f
-            color = a(fg)
-            setShadowLayer(s * 0.02f, 0f, s * 0.01f, if (darkText) Color.argb(90, 255, 255, 255) else Color.argb(120, 0, 0, 0))
+            color = look.a(look.fg)
+            setShadowLayer(s * 0.02f, 0f, s * 0.01f, if (look.darkText) Color.argb(90, 255, 255, 255) else Color.argb(120, 0, 0, 0))
         }
-        c.drawText(label, cx, oy + s * 0.94f, text)
-
-        return bitmap
+        c.drawText(label, cx, baseline, text)
     }
 
-    internal fun isNightMode(context: Context): Boolean =
+    private fun isNightMode(context: Context): Boolean =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-    internal fun levelColor(context: Context, percent: Int) = when {
+    private fun levelColor(context: Context, percent: Int) = when {
         percent <= Prefs.lowThreshold(context) -> Prefs.colorLow(context)
         percent <= Prefs.midThreshold(context) -> Prefs.colorMid(context)
         else -> Prefs.colorHigh(context)
     }
 
-    internal fun blend(c1: Int, c2: Int, t: Float): Int {
+    private fun blend(c1: Int, c2: Int, t: Float): Int {
         fun mix(x: Int, y: Int) = (x + (y - x) * t).toInt().coerceIn(0, 255)
         return Color.rgb(
             mix(Color.red(c1), Color.red(c2)),
@@ -120,7 +201,7 @@ object WidgetRenderer {
     }
 
     /** Round watch: a thick ring for the body with a strap above and below. The inside stays hollow. */
-    internal fun drawWatch(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
+    private fun drawWatch(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
         val bodyStroke = s * 0.052f
         val bodyR = s * 0.15f
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -137,7 +218,25 @@ object WidgetRenderer {
         c.drawRoundRect(RectF(x - strapW / 2, y + bodyR, x + strapW / 2, y + bodyR + strapH), r, r, p)
     }
 
-    internal fun drawBolt(c: Canvas, x: Float, y: Float, bw: Float, bh: Float, color: Int) {
+    /** Phone: a rounded outline with a small speaker slot at the top. The inside stays hollow. */
+    private fun drawPhone(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
+        val stroke = s * 0.05f
+        val halfW = s * 0.125f
+        val halfH = s * 0.215f
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+        }
+        c.drawRoundRect(RectF(x - halfW, y - halfH, x + halfW, y + halfH), s * 0.05f, s * 0.05f, p)
+        p.style = Paint.Style.FILL
+        val slotW = s * 0.07f
+        val slotH = s * 0.02f
+        val slotY = y - halfH + s * 0.065f
+        c.drawRoundRect(RectF(x - slotW / 2, slotY, x + slotW / 2, slotY + slotH), slotH / 2, slotH / 2, p)
+    }
+
+    private fun drawBolt(c: Canvas, x: Float, y: Float, bw: Float, bh: Float, color: Int) {
         val pts = arrayOf(
             0.62f to 0.00f, 0.12f to 0.55f, 0.45f to 0.55f,
             0.38f to 1.00f, 0.88f to 0.42f, 0.55f to 0.42f,

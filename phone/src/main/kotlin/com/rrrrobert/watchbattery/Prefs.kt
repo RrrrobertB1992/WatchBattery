@@ -55,4 +55,14 @@ object Prefs {
     /** When true the watch icon is drawn in the ring's current color instead of white. */
     fun iconMatchesRing(c: Context): Boolean = sp(c).getBoolean("iconMatch", false)
     fun setIconMatchesRing(c: Context, v: Boolean) = sp(c).edit().putBoolean("iconMatch", v).apply()
+
+    // Which batteries the widget shows, and in what style.
+    fun showWatch(c: Context): Boolean = sp(c).getBoolean("showWatch", true)
+    fun showPhone(c: Context): Boolean = sp(c).getBoolean("showPhone", false)
+    fun setShowWatch(c: Context, v: Boolean) = sp(c).edit().putBoolean("showWatch", v).apply()
+    fun setShowPhone(c: Context, v: Boolean) = sp(c).edit().putBoolean("showPhone", v).apply()
+
+    /** "ring" or "fill". */
+    fun style(c: Context): String = sp(c).getString("style", "ring") ?: "ring"
+    fun setStyle(c: Context, v: String) = sp(c).edit().putString("style", v).apply()
 }

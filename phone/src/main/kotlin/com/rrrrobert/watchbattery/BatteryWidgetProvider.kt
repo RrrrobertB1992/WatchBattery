@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.RemoteViews
+import kotlin.math.roundToInt
 
 class BatteryWidgetProvider : AppWidgetProvider() {
 
@@ -26,8 +27,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        // Keep refreshing while any fill widget is still on the home screen.
-        if (!BatteryFillWidgetProvider.hasFillWidgets(context)) Scheduler.cancel(context)
+        Scheduler.cancel(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -37,22 +37,24 @@ class BatteryWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_REFRESH = "com.rrrrobert.watchbattery.REFRESH"
-        private const val BITMAP_SIDE = 360
+        private const val BITMAP_LONG_SIDE = 480
 
-        fun hasRingWidgets(context: Context): Boolean =
-            AppWidgetManager.getInstance(context)
-                .getAppWidgetIds(ComponentName(context, BatteryWidgetProvider::class.java)).isNotEmpty()
-
-        /** Redraws every widget, ring and fill. */
         fun updateAll(context: Context) {
-            BatteryFillWidgetProvider.updateAllFill(context)
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, BatteryWidgetProvider::class.java))
             ids.forEach { update(context, manager, it) }
         }
 
         private fun update(context: Context, manager: AppWidgetManager, id: Int) {
-            val bitmap = WidgetRenderer.render(context, Prefs.state(context), BITMAP_SIDE)
+            // Draw at the widget's own proportions so side-by-side / stacked layouts fit it.
+            val opts = manager.getAppWidgetOptions(id)
+            val wDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+            val hDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+            val ratio = if (wDp > 0 && hDp > 0) (wDp.toFloat() / hDp).coerceIn(0.4f, 2.5f) else 1f
+            val bw = if (ratio >= 1f) BITMAP_LONG_SIDE else (BITMAP_LONG_SIDE * ratio).roundToInt()
+            val bh = if (ratio >= 1f) (BITMAP_LONG_SIDE / ratio).roundToInt() else BITMAP_LONG_SIDE
+
+            val bitmap = WidgetRenderer.render(context, bw, bh)
             val views = RemoteViews(context.packageName, R.layout.widget_battery)
             views.setImageViewBitmap(R.id.widget_image, bitmap)
             views.setInt(R.id.widget_bg, "setImageAlpha", Prefs.bgAlpha(context) * 255 / 100)

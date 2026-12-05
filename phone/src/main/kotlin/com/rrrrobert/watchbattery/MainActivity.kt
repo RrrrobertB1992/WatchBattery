@@ -68,6 +68,7 @@ class MainActivity : Activity() {
             override fun onStopTrackingTouch(sb: SeekBar) {}
         })
 
+        setupDevices()
         setupColors()
 
         Scheduler.ensure(this)
@@ -82,6 +83,33 @@ class MainActivity : Activity() {
     override fun onStop() {
         Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(listener)
         super.onStop()
+    }
+
+    // ---- Which batteries, and the style ----
+
+    private fun setupDevices() {
+        val watch = findViewById<CheckBox>(R.id.cbShowWatch)
+        val phone = findViewById<CheckBox>(R.id.cbShowPhone)
+        watch.isChecked = Prefs.showWatch(this)
+        phone.isChecked = Prefs.showPhone(this)
+        // At least one has to stay on, otherwise the widget would be empty.
+        watch.setOnCheckedChangeListener { _, checked ->
+            if (!checked && !phone.isChecked) { watch.isChecked = true; return@setOnCheckedChangeListener }
+            Prefs.setShowWatch(this, checked)
+            BatteryWidgetProvider.updateAll(this)
+        }
+        phone.setOnCheckedChangeListener { _, checked ->
+            if (!checked && !watch.isChecked) { phone.isChecked = true; return@setOnCheckedChangeListener }
+            Prefs.setShowPhone(this, checked)
+            BatteryWidgetProvider.updateAll(this)
+        }
+
+        val style = findViewById<RadioGroup>(R.id.rgStyle)
+        style.check(if (Prefs.style(this) == "fill") R.id.rbFill else R.id.rbRing)
+        style.setOnCheckedChangeListener { _, id ->
+            Prefs.setStyle(this, if (id == R.id.rbFill) "fill" else "ring")
+            BatteryWidgetProvider.updateAll(this)
+        }
     }
 
     // ---- Colors and thresholds ----
