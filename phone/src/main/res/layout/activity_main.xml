@@ -444,6 +444,35 @@
 
                 <com.google.android.material.card.MaterialCardView style="@style/Card">
                     <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="LIVE UPDATES" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:minHeight="56dp"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/RowTitle" android:text="Update instantly" />
+                                <TextView style="@style/Hint" android:text="Charging and Bluetooth changes show right away. Keeps a small notification, which you can hide in the system settings." />
+                            </LinearLayout>
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/cbLive"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
                         <TextView style="@style/CardTitle" android:text="UPDATE EVERY" />
 
                         <com.google.android.material.chip.ChipGroup

@@ -26,7 +26,7 @@ import com.google.android.material.color.DynamicColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MainActivity : AppCompatActivity() {
-    private companion object { const val REQ_BT = 7; const val REQ_ASSOC = 8 }
+    private companion object { const val REQ_BT = 7; const val REQ_ASSOC = 8; const val REQ_NOTIF = 9 }
     private lateinit var tvStatus: TextView
     private lateinit var tvAge: TextView
     private lateinit var tvOpacity: TextView
@@ -78,6 +78,17 @@ class MainActivity : AppCompatActivity() {
 
         setupDevices()
         setupColors()
+
+        val live = findViewById<CompoundButton>(R.id.cbLive)
+        live.isChecked = Prefs.liveUpdates(this)
+        live.setOnCheckedChangeListener { _, checked ->
+            Prefs.setLiveUpdates(this, checked)
+            if (checked && android.os.Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+            ) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), REQ_NOTIF)
+            LiveUpdateService.sync(this)
+        }
+        LiveUpdateService.sync(this)
 
         Scheduler.ensure(this)
     }

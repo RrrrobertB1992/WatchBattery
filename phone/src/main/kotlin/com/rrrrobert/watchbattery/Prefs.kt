@@ -62,6 +62,10 @@ object Prefs {
     fun setShowWatch(c: Context, v: Boolean) = sp(c).edit().putBoolean("showWatch", v).apply()
     fun setShowPhone(c: Context, v: Boolean) = sp(c).edit().putBoolean("showPhone", v).apply()
 
+    /** Optional always-running service that makes charging and Bluetooth changes instant. */
+    fun liveUpdates(c: Context): Boolean = sp(c).getBoolean("liveUpdates", false)
+    fun setLiveUpdates(c: Context, v: Boolean) = sp(c).edit().putBoolean("liveUpdates", v).apply()
+
     fun showHeadset(c: Context): Boolean = sp(c).getBoolean("showHeadset", false)
     fun setShowHeadset(c: Context, v: Boolean) = sp(c).edit().putBoolean("showHeadset", v).apply()
     fun headsetAddress(c: Context): String? = sp(c).getString("headsetAddress", null)
