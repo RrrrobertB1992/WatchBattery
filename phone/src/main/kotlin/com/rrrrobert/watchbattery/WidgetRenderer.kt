@@ -297,15 +297,16 @@ object WidgetRenderer {
                 p.addCircle(X(sx * 0.27f), Y(-0.2f), 0.2f * k, Path.Direction.CW)
                 p.addRoundRect(RectF(X(sx * 0.29f - 0.07f), Y(-0.2f), X(sx * 0.29f + 0.07f), Y(0.5f)), 0.05f * k, 0.05f * k, Path.Direction.CW)
             }
-            "car" -> {
-                val o = -0.085f
-                p.addRoundRect(RectF(X(-0.5f), Y(o), X(0.5f), Y(0.30f + o)), 0.08f * k, 0.08f * k, Path.Direction.CW)
-                p.moveTo(X(-0.32f), Y(o)); p.lineTo(X(-0.2f), Y(-0.28f + o)); p.lineTo(X(0.2f), Y(-0.28f + o)); p.lineTo(X(0.34f), Y(o)); p.close()
-                for (sx in listOf(-1f, 1f)) p.addCircle(X(sx * 0.28f), Y(0.32f + o), 0.13f * k, Path.Direction.CW)
+            "controller" -> {
+                val o = -0.035f
+                p.addRoundRect(RectF(X(-0.5f), Y(-0.27f + o), X(0.5f), Y(0.13f + o)), 0.2f * k, 0.2f * k, Path.Direction.CW)
+                p.addRoundRect(RectF(X(-0.5f), Y(-0.05f + o), X(-0.2f), Y(0.34f + o)), 0.13f * k, 0.13f * k, Path.Direction.CW)
+                p.addRoundRect(RectF(X(0.2f), Y(-0.05f + o), X(0.5f), Y(0.34f + o)), 0.13f * k, 0.13f * k, Path.Direction.CW)
                 val cut = Path().apply {
-                    moveTo(X(-0.26f), Y(-0.02f + o)); lineTo(X(-0.17f), Y(-0.22f + o)); lineTo(X(-0.02f), Y(-0.22f + o)); lineTo(X(-0.02f), Y(-0.02f + o)); close()
-                    moveTo(X(0.02f), Y(-0.02f + o)); lineTo(X(0.02f), Y(-0.22f + o)); lineTo(X(0.17f), Y(-0.22f + o)); lineTo(X(0.26f), Y(-0.02f + o)); close()
-                    for (sx in listOf(-1f, 1f)) addCircle(X(sx * 0.28f), Y(0.32f + o), 0.06f * k, Path.Direction.CW)
+                    addRoundRect(RectF(X(-0.36f), Y(-0.115f + o), X(-0.18f), Y(-0.055f + o)), 0.02f * k, 0.02f * k, Path.Direction.CW)
+                    addRoundRect(RectF(X(-0.30f), Y(-0.175f + o), X(-0.24f), Y(0.005f + o)), 0.02f * k, 0.02f * k, Path.Direction.CW)
+                    addCircle(X(0.20f), Y(-0.085f + o), 0.05f * k, Path.Direction.CW)
+                    addCircle(X(0.32f), Y(-0.145f + o), 0.05f * k, Path.Direction.CW)
                 }
                 p.op(cut, Path.Op.DIFFERENCE)
             }

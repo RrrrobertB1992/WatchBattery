@@ -199,7 +199,7 @@
                             <com.google.android.material.chip.Chip android:id="@+id/chipBtHeadphones" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Headphones" />
                             <com.google.android.material.chip.Chip android:id="@+id/chipBtSpeaker" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Speaker" />
                             <com.google.android.material.chip.Chip android:id="@+id/chipBtEarbuds" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Earbuds" />
-                            <com.google.android.material.chip.Chip android:id="@+id/chipBtCar" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Car" />
+                            <com.google.android.material.chip.Chip android:id="@+id/chipBtController" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Controller" />
                             <com.google.android.material.chip.Chip android:id="@+id/chipBtGeneric" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bluetooth" />
                         </com.google.android.material.chip.ChipGroup>
                     </LinearLayout>

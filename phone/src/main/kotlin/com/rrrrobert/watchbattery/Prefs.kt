@@ -78,8 +78,11 @@ object Prefs {
         return "$name at " + java.text.DateFormat.getTimeInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(t))
     }
 
-    /** Icon for the Bluetooth gauge: "headphones", "speaker", "earbuds", "car" or "generic". */
-    fun btIcon(c: Context): String = sp(c).getString("btIcon", "headphones") ?: "headphones"
+    /** Icon for the Bluetooth gauge: "headphones", "speaker", "earbuds", "controller" or "generic". */
+    fun btIcon(c: Context): String {
+        val v = sp(c).getString("btIcon", "headphones") ?: "headphones"
+        return if (v == "car") "headphones" else v   // the car icon was removed
+    }
     fun setBtIcon(c: Context, v: String) = sp(c).edit().putString("btIcon", v).apply()
 
     /** "ring" or "fill". */

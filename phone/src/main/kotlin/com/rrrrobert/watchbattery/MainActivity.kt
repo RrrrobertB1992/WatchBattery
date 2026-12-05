@@ -153,7 +153,7 @@ class MainActivity : AppCompatActivity() {
 
         val btIcons = mapOf(
             R.id.chipBtHeadphones to "headphones", R.id.chipBtSpeaker to "speaker", R.id.chipBtEarbuds to "earbuds",
-            R.id.chipBtCar to "car", R.id.chipBtGeneric to "generic",
+            R.id.chipBtController to "controller", R.id.chipBtGeneric to "generic",
         )
         val btChips = findViewById<ChipGroup>(R.id.chipsBtIcon)
         btChips.check(btIcons.entries.firstOrNull { it.value == Prefs.btIcon(this) }?.key ?: R.id.chipBtHeadphones)
