@@ -26,7 +26,8 @@ class BatteryWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        Scheduler.cancel(context)
+        // Keep refreshing while any bar widget is still on the home screen.
+        if (!BatteryBarWidgetProvider.hasBarWidgets(context)) Scheduler.cancel(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -38,7 +39,13 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         const val ACTION_REFRESH = "com.rrrrobert.watchbattery.REFRESH"
         private const val BITMAP_SIDE = 360
 
+        fun hasRingWidgets(context: Context): Boolean =
+            AppWidgetManager.getInstance(context)
+                .getAppWidgetIds(ComponentName(context, BatteryWidgetProvider::class.java)).isNotEmpty()
+
+        /** Redraws every widget, ring and bar. */
         fun updateAll(context: Context) {
+            BatteryBarWidgetProvider.updateAllBars(context)
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, BatteryWidgetProvider::class.java))
             ids.forEach { update(context, manager, it) }

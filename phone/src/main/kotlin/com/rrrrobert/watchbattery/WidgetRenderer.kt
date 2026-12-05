@@ -20,9 +20,9 @@ import kotlin.math.max
  * All geometry is relative to [s], the shorter side, so any widget size looks the same.
  */
 object WidgetRenderer {
-    private val BOLT = Color.parseColor("#69F0AE")
-    private val BOLT_DARK = Color.parseColor("#00A152")
-    private val DARK_FG = Color.parseColor("#1B1B1F")
+    internal val BOLT = Color.parseColor("#69F0AE")
+    internal val BOLT_DARK = Color.parseColor("#00A152")
+    internal val DARK_FG = Color.parseColor("#1B1B1F")
 
     private const val RING_START = 135f   // bottom-left
     private const val RING_SWEEP = 270f   // clockwise over the top to bottom-right
@@ -101,16 +101,16 @@ object WidgetRenderer {
         return bitmap
     }
 
-    private fun isNightMode(context: Context): Boolean =
+    internal fun isNightMode(context: Context): Boolean =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-    private fun levelColor(context: Context, percent: Int) = when {
+    internal fun levelColor(context: Context, percent: Int) = when {
         percent <= Prefs.lowThreshold(context) -> Prefs.colorLow(context)
         percent <= Prefs.midThreshold(context) -> Prefs.colorMid(context)
         else -> Prefs.colorHigh(context)
     }
 
-    private fun blend(c1: Int, c2: Int, t: Float): Int {
+    internal fun blend(c1: Int, c2: Int, t: Float): Int {
         fun mix(x: Int, y: Int) = (x + (y - x) * t).toInt().coerceIn(0, 255)
         return Color.rgb(
             mix(Color.red(c1), Color.red(c2)),
@@ -120,7 +120,7 @@ object WidgetRenderer {
     }
 
     /** Round watch: a thick ring for the body with a strap above and below. The inside stays hollow. */
-    private fun drawWatch(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
+    internal fun drawWatch(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
         val bodyStroke = s * 0.052f
         val bodyR = s * 0.15f
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -137,7 +137,7 @@ object WidgetRenderer {
         c.drawRoundRect(RectF(x - strapW / 2, y + bodyR, x + strapW / 2, y + bodyR + strapH), r, r, p)
     }
 
-    private fun drawBolt(c: Canvas, x: Float, y: Float, bw: Float, bh: Float, color: Int) {
+    internal fun drawBolt(c: Canvas, x: Float, y: Float, bw: Float, bh: Float, color: Int) {
         val pts = arrayOf(
             0.62f to 0.00f, 0.12f to 0.55f, 0.45f to 0.55f,
             0.38f to 1.00f, 0.88f to 0.42f, 0.55f to 0.42f,
