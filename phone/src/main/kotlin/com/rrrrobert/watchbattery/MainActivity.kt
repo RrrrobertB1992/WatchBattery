@@ -239,11 +239,11 @@ class MainActivity : AppCompatActivity() {
         val name = Prefs.headsetName(this)
         val address = Prefs.headsetAddress(this)
         findViewById<TextView>(R.id.tvHeadset).text = when {
-            name == null -> "None chosen"
+            name == null -> "None chosen yet"
             !HeadphoneBattery.hasPermission(this) -> "$name (Bluetooth permission needed)"
             else -> {
                 val level = address?.let { HeadphoneBattery.level(this, it) }
-                if (level != null) "$name: $level%" else "$name: not connected"
+                if (level != null) "$name \u00b7 $level%" else "$name \u00b7 not connected"
             }
         }
         val instant = if (address != null && HeadsetPresence.isAssociated(this, address)) "on"
