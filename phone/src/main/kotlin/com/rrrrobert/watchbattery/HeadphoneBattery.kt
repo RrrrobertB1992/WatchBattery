@@ -34,11 +34,20 @@ object HeadphoneBattery {
         return try {
             val adapter = c.getSystemService(BluetoothManager::class.java)?.adapter ?: return null
             val device = adapter.getRemoteDevice(address)
+            // The phone can keep the last battery value after a disconnect, so require a live connection.
+            if (!isConnected(device)) return null
             val v = BluetoothDevice::class.java.getMethod("getBatteryLevel").invoke(device) as Int
             if (v in 0..100) v else null
         } catch (e: Exception) {
             null
         }
+    }
+
+    /** Hidden call; if it is not available, assume connected and let the battery value decide. */
+    private fun isConnected(device: BluetoothDevice): Boolean = try {
+        BluetoothDevice::class.java.getMethod("isConnected").invoke(device) as Boolean
+    } catch (e: Exception) {
+        true
     }
 
     fun read(c: Context): WatchState? {

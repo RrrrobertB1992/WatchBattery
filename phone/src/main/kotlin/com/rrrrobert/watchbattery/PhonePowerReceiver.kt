@@ -12,7 +12,8 @@ import android.content.Intent
 class PhonePowerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val bluetooth = intent.action == BluetoothDevice.ACTION_ACL_CONNECTED ||
-            intent.action == BluetoothDevice.ACTION_ACL_DISCONNECTED
+            intent.action == BluetoothDevice.ACTION_ACL_DISCONNECTED ||
+            intent.action == HEADSET_STATE || intent.action == A2DP_STATE
         if (bluetooth) {
             if (!Prefs.showHeadset(context)) return
             BatteryWidgetProvider.updateAll(context)
@@ -21,5 +22,10 @@ class PhonePowerReceiver : BroadcastReceiver() {
         } else if (Prefs.showPhone(context)) {
             BatteryWidgetProvider.updateAll(context)
         }
+    }
+
+    private companion object {
+        const val HEADSET_STATE = "android.bluetooth.headset.profile.action.CONNECTION_STATE_CHANGED"
+        const val A2DP_STATE = "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED"
     }
 }
