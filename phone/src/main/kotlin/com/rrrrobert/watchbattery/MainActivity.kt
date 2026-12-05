@@ -19,11 +19,11 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.tabs.TabLayout
 
 class MainActivity : AppCompatActivity() {
     private companion object { const val REQ_BT = 7; const val REQ_ASSOC = 8 }
@@ -97,17 +97,16 @@ class MainActivity : AppCompatActivity() {
     // ---- Tabs and live preview ----
 
     private fun setupTabs() {
-        val tabs = findViewById<TabLayout>(R.id.tabs)
-        val panes = listOf(R.id.paneDevices, R.id.paneLook, R.id.paneColors, R.id.paneUpdates).map { findViewById<View>(it) }
-        listOf("Devices", "Look", "Colors", "Updates").forEach { tabs.addTab(tabs.newTab().setText(it)) }
-        tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab) {
-                panes.forEachIndexed { i, v -> v.visibility = if (i == tab.position) View.VISIBLE else View.GONE }
-                findViewById<View>(R.id.scroll).scrollTo(0, 0)
-            }
-            override fun onTabUnselected(tab: TabLayout.Tab) {}
-            override fun onTabReselected(tab: TabLayout.Tab) {}
-        })
+        val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
+        val panes = mapOf(
+            R.id.nav_devices to R.id.paneDevices, R.id.nav_look to R.id.paneLook,
+            R.id.nav_colors to R.id.paneColors, R.id.nav_updates to R.id.paneUpdates,
+        )
+        nav.setOnItemSelectedListener { item ->
+            panes.forEach { (menuId, paneId) -> findViewById<View>(paneId).visibility = if (menuId == item.itemId) View.VISIBLE else View.GONE }
+            findViewById<View>(R.id.scroll).scrollTo(0, 0)
+            true
+        }
     }
 
     /** Draws the real widget (same renderer) in the preview box, sized for however many devices are shown. */
@@ -152,6 +151,18 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnPickHeadset).setOnClickListener { chooseHeadset() }
 
+        val btIcons = mapOf(
+            R.id.chipBtHeadphones to "headphones", R.id.chipBtSpeaker to "speaker", R.id.chipBtEarbuds to "earbuds",
+            R.id.chipBtCar to "car", R.id.chipBtGeneric to "generic",
+        )
+        val btChips = findViewById<ChipGroup>(R.id.chipsBtIcon)
+        btChips.check(btIcons.entries.firstOrNull { it.value == Prefs.btIcon(this) }?.key ?: R.id.chipBtHeadphones)
+        btChips.setOnCheckedStateChangeListener { _, ids ->
+            val kind = btIcons[ids.firstOrNull()] ?: return@setOnCheckedStateChangeListener
+            Prefs.setBtIcon(this, kind)
+            BatteryWidgetProvider.updateAll(this)
+        }
+
         val style = findViewById<MaterialButtonToggleGroup>(R.id.rgStyle)
         style.check(if (Prefs.style(this) == "fill") R.id.btnFill else R.id.btnRing)
         style.addOnButtonCheckedListener { _, id, checked ->
@@ -173,7 +184,7 @@ class MainActivity : AppCompatActivity() {
         }
         val names = devices.map { it.name ?: it.address }.toTypedArray()
         MaterialAlertDialogBuilder(this)
-            .setTitle("Choose headphones")
+            .setTitle("Choose a Bluetooth device")
             .setItems(names) { _, i ->
                 Prefs.setHeadset(this, devices[i].address, names[i])
                 BatteryWidgetProvider.updateAll(this)
@@ -196,7 +207,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         HeadsetPresence.associate(this, address, REQ_ASSOC) { ok ->
-            if (!ok) Toast.makeText(this, "Could not set up instant updates. Make sure the headphones are on and connected, then choose them again.", Toast.LENGTH_LONG).show()
+            if (!ok) Toast.makeText(this, "Could not set up instant updates. Make sure the device is on and connected, then choose it again.", Toast.LENGTH_LONG).show()
             showHeadsetStatus()
         }
     }
@@ -204,7 +215,7 @@ class MainActivity : AppCompatActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_BT && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) chooseHeadset()
-        else if (requestCode == REQ_BT) Toast.makeText(this, "Bluetooth permission is needed to read the headphone battery.", Toast.LENGTH_LONG).show()
+        else if (requestCode == REQ_BT) Toast.makeText(this, "Bluetooth permission is needed to read the device battery.", Toast.LENGTH_LONG).show()
     }
 
     private fun showHeadsetStatus() {
@@ -219,9 +230,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val instant = if (address != null && HeadsetPresence.isAssociated(this, address)) "on"
-            else "not set up (tap Change and choose the headphones again)"
+            else "not set up (tap Change and choose the device again)"
         val event = Prefs.lastBluetoothEvent(this) ?: "none yet"
-        findViewById<TextView>(R.id.tvDiag).text = "Instant headphone updates: $instant\nLast Bluetooth event: $event"
+        findViewById<TextView>(R.id.tvDiag).text = "Instant Bluetooth updates: $instant\nLast Bluetooth event: $event"
     }
 
     // ---- Colors and thresholds ----

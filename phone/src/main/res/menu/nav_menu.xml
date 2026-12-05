@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_devices" android:icon="@drawable/ic_nav_devices" android:title="Devices" />
+    <item android:id="@+id/nav_look" android:icon="@drawable/ic_nav_look" android:title="Look" />
+    <item android:id="@+id/nav_colors" android:icon="@drawable/ic_nav_colors" android:title="Colors" />
+    <item android:id="@+id/nav_updates" android:icon="@drawable/ic_nav_updates" android:title="Updates" />
+</menu>

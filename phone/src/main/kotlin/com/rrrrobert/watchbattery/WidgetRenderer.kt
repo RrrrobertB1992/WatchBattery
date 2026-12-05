@@ -118,7 +118,7 @@ object WidgetRenderer {
         when (device) {
             Device.WATCH -> drawWatch(c, cx, ringCy, s, a(iconColor))
             Device.PHONE -> drawPhone(c, cx, ringCy, s, a(iconColor))
-            Device.HEADSET -> drawHeadphones(c, cx, ringCy, s, a(iconColor))
+            Device.HEADSET -> drawBluetoothIcon(c, cx, ringCy, s, a(iconColor), Prefs.btIcon(context))
         }
         if (state?.charging == true) drawBolt(c, cx, ringCy, s * 0.10f, s * 0.19f, a(if (darkText) BOLT_DARK else BOLT))
 
@@ -137,7 +137,7 @@ object WidgetRenderer {
         val shape = Path()
         val top: Float
         val bottom: Float
-        if (device == Device.HEADSET) {
+        if (device == Device.HEADSET && Prefs.btIcon(context) == "headphones") {
             // Headband arc with an ear cup at each end.
             val r = s * 0.25f
             val bandW = s * 0.07f
@@ -151,6 +151,13 @@ object WidgetRenderer {
             val cr = s * 0.04f
             shape.addRoundRect(RectF(cx - r - cupW / 2, cy - s * 0.03f, cx - r + cupW / 2, bottom), cr, cr, Path.Direction.CW)
             shape.addRoundRect(RectF(cx + r - cupW / 2, cy - s * 0.03f, cx + r + cupW / 2, bottom), cr, cr, Path.Direction.CW)
+        } else if (device == Device.HEADSET) {
+            val path = btShape(Prefs.btIcon(context), cx, cy, s * 0.62f)
+            val b = RectF()
+            path.computeBounds(b, true)
+            top = b.top
+            bottom = b.bottom
+            shape.addPath(path)
         } else if (device == Device.WATCH) {
             val bodyR = s * 0.20f
             val strapW = s * 0.22f
@@ -260,6 +267,62 @@ object WidgetRenderer {
         val slotH = s * 0.018f
         val slotY = y - halfH + s * 0.05f
         c.drawRoundRect(RectF(x - slotW / 2, slotY, x + slotW / 2, slotY + slotH), slotH / 2, slotH / 2, p)
+    }
+
+    /** Ring style: headphones as an open outline, the other Bluetooth icons as small solid silhouettes. */
+    private fun drawBluetoothIcon(c: Canvas, x: Float, y: Float, s: Float, color: Int, kind: String) {
+        if (kind == "headphones") {
+            drawHeadphones(c, x, y, s, color)
+            return
+        }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = Paint.Style.FILL }
+        c.drawPath(btShape(kind, x, y, s * 0.34f), p)
+    }
+
+    /** Solid silhouettes drawn in a unit box (-0.5..0.5) scaled by [k] around ([cx], [cy]). */
+    private fun btShape(kind: String, cx: Float, cy: Float, k: Float): Path {
+        fun X(u: Float) = cx + u * k
+        fun Y(v: Float) = cy + v * k
+        val p = Path()
+        when (kind) {
+            "speaker" -> {
+                p.addRoundRect(RectF(X(-0.34f), Y(-0.5f), X(0.34f), Y(0.5f)), 0.12f * k, 0.12f * k, Path.Direction.CW)
+                val holes = Path().apply {
+                    addCircle(X(0f), Y(0.14f), 0.2f * k, Path.Direction.CW)
+                    addCircle(X(0f), Y(-0.26f), 0.09f * k, Path.Direction.CW)
+                }
+                p.op(holes, Path.Op.DIFFERENCE)
+            }
+            "earbuds" -> for (sx in listOf(-1f, 1f)) {
+                p.addCircle(X(sx * 0.27f), Y(-0.2f), 0.2f * k, Path.Direction.CW)
+                p.addRoundRect(RectF(X(sx * 0.29f - 0.07f), Y(-0.2f), X(sx * 0.29f + 0.07f), Y(0.5f)), 0.05f * k, 0.05f * k, Path.Direction.CW)
+            }
+            "car" -> {
+                val o = -0.085f
+                p.addRoundRect(RectF(X(-0.5f), Y(o), X(0.5f), Y(0.30f + o)), 0.08f * k, 0.08f * k, Path.Direction.CW)
+                p.moveTo(X(-0.32f), Y(o)); p.lineTo(X(-0.2f), Y(-0.28f + o)); p.lineTo(X(0.2f), Y(-0.28f + o)); p.lineTo(X(0.34f), Y(o)); p.close()
+                for (sx in listOf(-1f, 1f)) p.addCircle(X(sx * 0.28f), Y(0.32f + o), 0.13f * k, Path.Direction.CW)
+                val cut = Path().apply {
+                    moveTo(X(-0.26f), Y(-0.02f + o)); lineTo(X(-0.17f), Y(-0.22f + o)); lineTo(X(-0.02f), Y(-0.22f + o)); lineTo(X(-0.02f), Y(-0.02f + o)); close()
+                    moveTo(X(0.02f), Y(-0.02f + o)); lineTo(X(0.02f), Y(-0.22f + o)); lineTo(X(0.17f), Y(-0.22f + o)); lineTo(X(0.26f), Y(-0.02f + o)); close()
+                    for (sx in listOf(-1f, 1f)) addCircle(X(sx * 0.28f), Y(0.32f + o), 0.06f * k, Path.Direction.CW)
+                }
+                p.op(cut, Path.Op.DIFFERENCE)
+            }
+            else -> { // the Bluetooth symbol
+                val line = Path().apply {
+                    moveTo(X(-0.3f), Y(-0.2f)); lineTo(X(0.3f), Y(0.2f)); lineTo(X(0f), Y(0.5f))
+                    lineTo(X(0f), Y(-0.5f)); lineTo(X(0.3f), Y(-0.2f)); lineTo(X(-0.3f), Y(0.2f))
+                }
+                Paint().apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = 0.13f * k
+                    strokeJoin = Paint.Join.ROUND
+                    strokeCap = Paint.Cap.ROUND
+                }.getFillPath(line, p)
+            }
+        }
+        return p
     }
 
     /** Headphones: a headband arc with an ear cup at each end. The inside stays open. */
