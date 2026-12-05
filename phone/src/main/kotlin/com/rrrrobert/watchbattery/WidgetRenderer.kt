@@ -145,8 +145,15 @@ object WidgetRenderer {
         } else {
             top = cy - s * 0.33f
             bottom = cy + s * 0.33f
-            val pw = s * 0.36f
-            shape.addRoundRect(RectF(cx - pw / 2, top, cx + pw / 2, bottom), s * 0.07f, s * 0.07f, Path.Direction.CW)
+            val pw = s * 0.31f
+            shape.addRoundRect(RectF(cx - pw / 2, top, cx + pw / 2, bottom), s * 0.06f, s * 0.06f, Path.Direction.CW)
+            // Speaker slot, cut out so it shows the widget background.
+            val slot = Path().apply {
+                val sw = s * 0.10f
+                val sh = s * 0.025f
+                addRoundRect(RectF(cx - sw / 2, top + s * 0.05f, cx + sw / 2, top + s * 0.05f + sh), sh / 2, sh / 2, Path.Direction.CW)
+            }
+            shape.op(slot, Path.Op.DIFFERENCE)
         }
 
         val percent = state?.percent ?: 0
@@ -220,9 +227,9 @@ object WidgetRenderer {
 
     /** Phone: a rounded outline with a small speaker slot at the top. The inside stays hollow. */
     private fun drawPhone(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
-        val stroke = s * 0.05f
-        val halfW = s * 0.125f
-        val halfH = s * 0.215f
+        val stroke = s * 0.045f
+        val halfW = s * 0.095f
+        val halfH = s * 0.17f
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
             style = Paint.Style.STROKE
@@ -230,9 +237,9 @@ object WidgetRenderer {
         }
         c.drawRoundRect(RectF(x - halfW, y - halfH, x + halfW, y + halfH), s * 0.05f, s * 0.05f, p)
         p.style = Paint.Style.FILL
-        val slotW = s * 0.07f
-        val slotH = s * 0.02f
-        val slotY = y - halfH + s * 0.065f
+        val slotW = s * 0.06f
+        val slotH = s * 0.018f
+        val slotY = y - halfH + s * 0.05f
         c.drawRoundRect(RectF(x - slotW / 2, slotY, x + slotW / 2, slotY + slotH), slotH / 2, slotH / 2, p)
     }
 
