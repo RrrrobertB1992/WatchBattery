@@ -9,6 +9,8 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
@@ -16,6 +18,7 @@ import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.SeekBar
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 
@@ -42,17 +45,19 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Asking the watch…", Toast.LENGTH_SHORT).show()
         }
 
-        val group = findViewById<RadioGroup>(R.id.rgInterval)
-        val current = Prefs.intervalMinutes(this)
-        for (i in 0 until group.childCount) {
-            val child = group.getChildAt(i)
-            if (child.tag.toString().toInt() == current) group.check(child.id)
-        }
-        group.setOnCheckedChangeListener { g, id ->
-            val minutes = g.findViewById<View>(id)?.tag?.toString()?.toIntOrNull() ?: return@setOnCheckedChangeListener
-            Prefs.setIntervalMinutes(this, minutes)
-            Scheduler.reschedule(this)
-            BatteryWidgetProvider.updateAll(this)
+        val labels = listOf("15 minutes", "30 minutes", "1 hour", "2 hours", "4 hours")
+        val minutes = listOf(15, 30, 60, 120, 240)
+        val spinner = findViewById<Spinner>(R.id.spInterval)
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
+        spinner.setSelection(minutes.indexOf(Prefs.intervalMinutes(this)).coerceAtLeast(0), false)
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                if (minutes[position] == Prefs.intervalMinutes(this@MainActivity)) return
+                Prefs.setIntervalMinutes(this@MainActivity, minutes[position])
+                Scheduler.reschedule(this@MainActivity)
+                BatteryWidgetProvider.updateAll(this@MainActivity)
+            }
+            override fun onNothingSelected(parent: AdapterView<*>) {}
         }
 
         val bar = findViewById<SeekBar>(R.id.sbOpacity)
@@ -172,19 +177,20 @@ class MainActivity : Activity() {
     }
 
     private fun showHeadsetStatus() {
-        val tv = findViewById<TextView>(R.id.tvHeadset)
         val name = Prefs.headsetName(this)
-        val auto = Prefs.headsetAddress(this)?.let { if (HeadsetPresence.isAssociated(this, it)) "\nInstant updates: on" else "\nInstant updates: not set up (choose the headphones again)" } ?: ""
-        val event = Prefs.lastBluetoothEvent(this)?.let { "\nLast Bluetooth event: $it" } ?: "\nNo Bluetooth events received yet."
-        val last = auto + event
-        tv.text = when {
-            name == null -> "No headphones chosen."
-            !HeadphoneBattery.hasPermission(this) -> "$name: Bluetooth permission needed."
+        val address = Prefs.headsetAddress(this)
+        findViewById<TextView>(R.id.tvHeadset).text = when {
+            name == null -> "None chosen"
+            !HeadphoneBattery.hasPermission(this) -> "$name (Bluetooth permission needed)"
             else -> {
-                val level = Prefs.headsetAddress(this)?.let { HeadphoneBattery.level(this, it) }
-                if (level != null) "$name: $level%" else "$name: not connected, or it does not report a battery level."
+                val level = address?.let { HeadphoneBattery.level(this, it) }
+                if (level != null) "$name: $level%" else "$name: not connected"
             }
-        } + last
+        }
+        val instant = if (address != null && HeadsetPresence.isAssociated(this, address)) "on"
+            else "not set up (tap Change and choose the headphones again)"
+        val event = Prefs.lastBluetoothEvent(this) ?: "none yet"
+        findViewById<TextView>(R.id.tvDiag).text = "Troubleshooting\nInstant headphone updates: $instant\nLast Bluetooth event: $event"
     }
 
     // ---- Colors and thresholds ----
@@ -320,7 +326,7 @@ class MainActivity : Activity() {
     }
 
     private fun showOpacity(p: Int) {
-        tvOpacity.text = "Widget background: $p%"
+        tvOpacity.text = "Background opacity: $p%"
     }
 
     private fun showState() {

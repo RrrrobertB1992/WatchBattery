@@ -10,6 +10,7 @@
         android:orientation="vertical"
         android:padding="20dp">
 
+        <!-- Status -->
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"
@@ -29,25 +30,20 @@
             android:layout_height="wrap_content"
             android:text="Refresh now" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Widget shows"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+        <!-- Devices -->
+        <TextView style="@style/SectionHeader" android:text="Devices" />
 
         <CheckBox
             android:id="@+id/cbShowWatch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Watch battery" />
+            android:text="Watch" />
 
         <CheckBox
             android:id="@+id/cbShowPhone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Phone battery" />
+            android:text="Phone" />
 
         <CheckBox
             android:id="@+id/cbShowHeadset"
@@ -55,31 +51,34 @@
             android:layout_height="wrap_content"
             android:text="Headphones" />
 
-        <Button
-            android:id="@+id/btnPickHeadset"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Choose headphones" />
-
-        <TextView
-            android:id="@+id/tvHeadset"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="13sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="32dp">
+
+            <TextView
+                android:id="@+id/tvHeadset"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnPickHeadset"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Change" />
+        </LinearLayout>
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="After turning one on or off, resize the widget to fit (side by side needs a wide widget, stacked a tall one)."
-            android:textSize="13sp" />
+            style="@style/Hint"
+            android:layout_marginTop="8dp"
+            android:text="After changing devices, resize the widget to fit. Wide shows them side by side, tall stacks them." />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Style"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+        <!-- Appearance -->
+        <TextView style="@style/SectionHeader" android:text="Appearance" />
 
         <RadioGroup
             android:id="@+id/rgStyle"
@@ -91,33 +90,17 @@
             <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rbFill" android:layout_marginStart="24dp" android:text="Fill" />
         </RadioGroup>
 
-        <TextView
+        <CheckBox
+            android:id="@+id/cbIconColor"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Update every"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <RadioGroup
-            android:id="@+id/rgInterval"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rb15" android:tag="15" android:text="15 minutes" />
-            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rb30" android:tag="30" android:text="30 minutes" />
-            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rb60" android:tag="60" android:text="1 hour" />
-            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rb120" android:tag="120" android:text="2 hours" />
-            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rb240" android:tag="240" android:text="4 hours" />
-        </RadioGroup>
+            android:text="Icon uses the gauge color (flat, no gradient)" />
 
         <TextView
             android:id="@+id/tvOpacity"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="12dp" />
 
         <SeekBar
             android:id="@+id/sbOpacity"
@@ -125,19 +108,13 @@
             android:layout_height="wrap_content"
             android:max="100" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Colors"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+        <!-- Colors -->
+        <TextView style="@style/SectionHeader" android:text="Colors" />
 
         <TextView
             android:id="@+id/tvMidThreshold"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+            android:layout_height="wrap_content" />
 
         <SeekBar
             android:id="@+id/sbMid"
@@ -177,24 +154,49 @@
             <Button android:id="@+id/btnLow" style="@style/ColorButton" />
         </LinearLayout>
 
-        <CheckBox
-            android:id="@+id/cbIconColor"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Icon uses the gauge color (flat, no gradient)" />
-
         <Button
             android:id="@+id/btnResetColors"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Reset colors" />
 
-        <TextView
+        <!-- Updates -->
+        <TextView style="@style/SectionHeader" android:text="Updates" />
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Add the widget from your launcher's widget list (usually long-press the home screen, then Widgets, then Battery). Tap the widget to refresh it. For reliable updates set this app's battery usage to Unrestricted, and open the watch app once."
-            android:textSize="13sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Update every" />
+
+            <Spinner
+                android:id="@+id/spInterval"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Hint"
+            android:layout_marginTop="4dp"
+            android:text="Tap the widget to refresh it any time. The watch app sends its level on its own when charging starts or stops." />
+
+        <!-- Help -->
+        <TextView style="@style/SectionHeader" android:text="Tips" />
+
+        <TextView
+            style="@style/Hint"
+            android:text="Add the widget from your launcher's widget list (long-press the home screen, then Widgets, then Battery). For reliable updates set this app's battery usage to Unrestricted, and open the watch app once." />
+
+        <TextView
+            android:id="@+id/tvDiag"
+            style="@style/Hint"
+            android:layout_marginTop="16dp"
+            android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>
