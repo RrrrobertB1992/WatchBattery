@@ -152,7 +152,7 @@ object WidgetRenderer {
             shape.addRoundRect(RectF(cx - r - cupW / 2, cy - s * 0.03f, cx - r + cupW / 2, bottom), cr, cr, Path.Direction.CW)
             shape.addRoundRect(RectF(cx + r - cupW / 2, cy - s * 0.03f, cx + r + cupW / 2, bottom), cr, cr, Path.Direction.CW)
         } else if (device == Device.HEADSET) {
-            val path = btShape(Prefs.btIcon(context), cx, cy, s * 0.62f)
+            val path = btShape(Prefs.btIcon(context), cx, cy, s * 0.62f, holes = false)
             val b = RectF()
             path.computeBounds(b, true)
             top = b.top
@@ -196,6 +196,14 @@ object WidgetRenderer {
             c.drawRect(cx - s, fillTop, cx + s, bottom + 1f, p)
         }
         c.restore()
+
+        // Speaker cones, drawn dark so they read on both the white and the colored part.
+        if (device == Device.HEADSET && Prefs.btIcon(context) == "speaker") {
+            val k = s * 0.62f
+            val dark = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = a(DARK_FG) }
+            c.drawCircle(cx, cy + 0.14f * k, 0.2f * k, dark)
+            c.drawCircle(cx, cy - 0.26f * k, 0.09f * k, dark)
+        }
 
         // Dark so it reads on both the white and the colored part.
         if (state?.charging == true) drawBolt(c, cx, cy, s * 0.13f, s * 0.25f, a(DARK_FG))
@@ -280,18 +288,20 @@ object WidgetRenderer {
     }
 
     /** Solid silhouettes drawn in a unit box (-0.5..0.5) scaled by [k] around ([cx], [cy]). */
-    private fun btShape(kind: String, cx: Float, cy: Float, k: Float): Path {
+    private fun btShape(kind: String, cx: Float, cy: Float, k: Float, holes: Boolean = true): Path {
         fun X(u: Float) = cx + u * k
         fun Y(v: Float) = cy + v * k
         val p = Path()
         when (kind) {
             "speaker" -> {
                 p.addRoundRect(RectF(X(-0.34f), Y(-0.5f), X(0.34f), Y(0.5f)), 0.12f * k, 0.12f * k, Path.Direction.CW)
-                val holes = Path().apply {
-                    addCircle(X(0f), Y(0.14f), 0.2f * k, Path.Direction.CW)
-                    addCircle(X(0f), Y(-0.26f), 0.09f * k, Path.Direction.CW)
+                if (holes) {
+                    val cut = Path().apply {
+                        addCircle(X(0f), Y(0.14f), 0.2f * k, Path.Direction.CW)
+                        addCircle(X(0f), Y(-0.26f), 0.09f * k, Path.Direction.CW)
+                    }
+                    p.op(cut, Path.Op.DIFFERENCE)
                 }
-                p.op(holes, Path.Op.DIFFERENCE)
             }
             "earbuds" -> for (sx in listOf(-1f, 1f)) {
                 p.addCircle(X(sx * 0.27f), Y(-0.2f), 0.2f * k, Path.Direction.CW)
