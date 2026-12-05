@@ -29,15 +29,15 @@
         </receiver>
 
         <receiver
-            android:name=".BatteryBarWidgetProvider"
+            android:name=".BatteryFillWidgetProvider"
             android:exported="true"
-            android:label="Watch battery (bar)">
+            android:label="Watch battery (fill)">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/battery_bar_widget_info" />
+                android:resource="@xml/battery_fill_widget_info" />
         </receiver>
 
         <!-- Receives the watch's battery DataItem even when the app is not running. -->

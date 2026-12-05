@@ -26,8 +26,8 @@ class BatteryWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        // Keep refreshing while any bar widget is still on the home screen.
-        if (!BatteryBarWidgetProvider.hasBarWidgets(context)) Scheduler.cancel(context)
+        // Keep refreshing while any fill widget is still on the home screen.
+        if (!BatteryFillWidgetProvider.hasFillWidgets(context)) Scheduler.cancel(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -43,9 +43,9 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             AppWidgetManager.getInstance(context)
                 .getAppWidgetIds(ComponentName(context, BatteryWidgetProvider::class.java)).isNotEmpty()
 
-        /** Redraws every widget, ring and bar. */
+        /** Redraws every widget, ring and fill. */
         fun updateAll(context: Context) {
-            BatteryBarWidgetProvider.updateAllBars(context)
+            BatteryFillWidgetProvider.updateAllFill(context)
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, BatteryWidgetProvider::class.java))
             ids.forEach { update(context, manager, it) }

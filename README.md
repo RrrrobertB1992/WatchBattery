@@ -4,7 +4,7 @@ A home-screen widget (works with any launcher that supports widgets) showing you
 with a watch icon in the middle, the percentage underneath, and a bolt inside the icon while it charges.
 The ring color changes with the level, and the thresholds and colors are configurable in the app.
 
-There is also a bar-style widget ("Watch battery (bar)", default 2x1): watch icon, a bar that fills with the level, and the percentage. Both widgets share the same settings.
+There is also a second style, "Watch battery (fill)": the watch icon itself is the gauge and fills from the bottom with the level (the rest stays white), with a bolt in the middle while charging and the percentage below. Both widgets share the same settings.
 
 - `wear/`  – watch app. Reads its battery and sends it to the phone over the Wear Data Layer.
 - `phone/` – phone app. Receives the reading, draws the widget bitmap, schedules refreshes, settings screen.
