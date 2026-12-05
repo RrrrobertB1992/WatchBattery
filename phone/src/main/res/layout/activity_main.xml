@@ -1,202 +1,435 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
+    <!-- Header: title, status, refresh -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Battery"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/tvAge"
+                style="@style/Hint"
+                android:layout_width="wrap_content" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRefresh"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Refresh" />
+    </LinearLayout>
+
+    <!-- Live preview of the widget -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/preview_backdrop"
+        android:gravity="center"
         android:padding="20dp">
 
-        <!-- Status -->
-        <TextView
-            android:id="@+id/tvStatus"
+        <FrameLayout
+            android:id="@+id/previewHolder"
+            android:layout_width="96dp"
+            android:layout_height="116dp"
+            android:layout_gravity="center">
+
+            <include layout="@layout/widget_battery" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:tabMode="fixed" />
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:padding="16dp">
+
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="22sp" />
+            android:layout_height="wrap_content">
 
-        <TextView
-            android:id="@+id/tvAge"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:textSize="14sp" />
-
-        <Button
-            android:id="@+id/btnRefresh"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Refresh now" />
-
-        <!-- Devices -->
-        <TextView style="@style/SectionHeader" android:text="Devices" />
-
-        <CheckBox
-            android:id="@+id/cbShowWatch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Watch" />
-
-        <CheckBox
-            android:id="@+id/cbShowPhone"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Phone" />
-
-        <CheckBox
-            android:id="@+id/cbShowHeadset"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Headphones" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="32dp">
-
-            <TextView
-                android:id="@+id/tvHeadset"
-                android:layout_width="0dp"
+            <!-- ============ DEVICES ============ -->
+            <LinearLayout
+                android:id="@+id/paneDevices"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textSize="14sp" />
+                android:orientation="vertical">
 
-            <Button
-                android:id="@+id/btnPickHeadset"
-                android:layout_width="wrap_content"
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="SHOW ON THE WIDGET" />
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Change" />
-        </LinearLayout>
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal">
 
-        <TextView
-            style="@style/Hint"
-            android:layout_marginTop="8dp"
-            android:text="After changing devices, resize the widget to fit. Wide shows them side by side, tall stacks them." />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-        <!-- Appearance -->
-        <TextView style="@style/SectionHeader" android:text="Appearance" />
+                    <TextView style="@style/RowTitle" android:text="Watch" />
+                    <TextView style="@style/Hint" android:text="Galaxy Watch battery" />
+                </LinearLayout>
 
-        <RadioGroup
-            android:id="@+id/rgStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rbRing" android:text="Ring" />
-            <RadioButton android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/rbFill" android:layout_marginStart="24dp" android:text="Fill" />
-        </RadioGroup>
-
-        <CheckBox
-            android:id="@+id/cbIconColor"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Icon uses the gauge color (flat, no gradient)" />
-
-        <TextView
-            android:id="@+id/tvOpacity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" />
-
-        <SeekBar
-            android:id="@+id/sbOpacity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100" />
-
-        <!-- Colors -->
-        <TextView style="@style/SectionHeader" android:text="Colors" />
-
-        <TextView
-            android:id="@+id/tvMidThreshold"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <SeekBar
-            android:id="@+id/sbMid"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="95"
-            android:min="5" />
-
-        <TextView
-            android:id="@+id/tvLowThreshold"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
-
-        <SeekBar
-            android:id="@+id/sbLow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="94"
-            android:min="1" />
-
-        <LinearLayout style="@style/ColorRow">
-            <TextView android:id="@+id/tvHighLabel" style="@style/ColorRowLabel" />
-            <View android:id="@+id/swHigh" style="@style/ColorSwatch" />
-            <Button android:id="@+id/btnHigh" style="@style/ColorButton" />
-        </LinearLayout>
-
-        <LinearLayout style="@style/ColorRow">
-            <TextView android:id="@+id/tvMidLabel" style="@style/ColorRowLabel" />
-            <View android:id="@+id/swMid" style="@style/ColorSwatch" />
-            <Button android:id="@+id/btnMid" style="@style/ColorButton" />
-        </LinearLayout>
-
-        <LinearLayout style="@style/ColorRow">
-            <TextView android:id="@+id/tvLowLabel" style="@style/ColorRowLabel" />
-            <View android:id="@+id/swLow" style="@style/ColorSwatch" />
-            <Button android:id="@+id/btnLow" style="@style/ColorButton" />
-        </LinearLayout>
-
-        <Button
-            android:id="@+id/btnResetColors"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Reset colors" />
-
-        <!-- Updates -->
-        <TextView style="@style/SectionHeader" android:text="Updates" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:layout_width="0dp"
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/cbShowWatch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Update every" />
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal">
 
-            <Spinner
-                android:id="@+id/spInterval"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-        <TextView
-            style="@style/Hint"
-            android:layout_marginTop="4dp"
-            android:text="Tap the widget to refresh it any time. The watch app sends its level on its own when charging starts or stops." />
+                    <TextView style="@style/RowTitle" android:text="Phone" />
+                    <TextView style="@style/Hint" android:text="This phone" />
+                </LinearLayout>
 
-        <!-- Help -->
-        <TextView style="@style/SectionHeader" android:text="Tips" />
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/cbShowPhone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal">
 
-        <TextView
-            style="@style/Hint"
-            android:text="Add the widget from your launcher's widget list (long-press the home screen, then Widgets, then Battery). For reliable updates set this app's battery usage to Unrestricted, and open the watch app once." />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tvDiag"
-            style="@style/Hint"
-            android:layout_marginTop="16dp"
-            android:textSize="12sp" />
-    </LinearLayout>
-</ScrollView>
+                    <TextView style="@style/RowTitle" android:text="Headphones" />
+                    <TextView style="@style/Hint" android:text="A paired Bluetooth device" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/cbShowHeadset"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/tvHeadset"
+                                style="@style/Hint"
+                                android:layout_width="0dp"
+                                android:layout_weight="1" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnPickHeadset"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Change" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    style="@style/Hint"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:text="After changing devices, resize the widget to fit. Wide shows them side by side, tall stacks them." />
+            </LinearLayout>
+
+            <!-- ============ LOOK ============ -->
+            <LinearLayout
+                android:id="@+id/paneLook"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="STYLE" />
+
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/rgStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnRing"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Ring" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFill"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Fill" />
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="ICON" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView style="@style/RowTitle" android:text="Icon uses the gauge color" />
+                    <TextView style="@style/Hint" android:text="Flat color, no gradient" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/cbIconColor"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="BACKGROUND" />
+
+                        <TextView
+                            android:id="@+id/tvOpacity"
+                            style="@style/RowTitle" />
+
+                        <SeekBar
+                            android:id="@+id/sbOpacity"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:max="100" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- ============ COLORS ============ -->
+            <LinearLayout
+                android:id="@+id/paneColors"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="WHEN THE COLOR CHANGES" />
+
+                        <TextView
+                            android:id="@+id/tvMidThreshold"
+                            style="@style/RowTitle" />
+
+                        <SeekBar
+                            android:id="@+id/sbMid"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:max="95"
+                            android:min="5" />
+
+                        <TextView
+                            android:id="@+id/tvLowThreshold"
+                            style="@style/RowTitle"
+                            android:layout_marginTop="12dp" />
+
+                        <SeekBar
+                            android:id="@+id/sbLow"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:max="94"
+                            android:min="1" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="COLORS" />
+
+                        <LinearLayout style="@style/ColorRow">
+                            <TextView android:id="@+id/tvHighLabel" style="@style/ColorRowLabel" />
+                            <View android:id="@+id/swHigh" style="@style/ColorSwatch" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/btnHigh" style="@style/ColorButton" />
+                        </LinearLayout>
+
+                        <LinearLayout style="@style/ColorRow">
+                            <TextView android:id="@+id/tvMidLabel" style="@style/ColorRowLabel" />
+                            <View android:id="@+id/swMid" style="@style/ColorSwatch" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/btnMid" style="@style/ColorButton" />
+                        </LinearLayout>
+
+                        <LinearLayout style="@style/ColorRow">
+                            <TextView android:id="@+id/tvLowLabel" style="@style/ColorRowLabel" />
+                            <View android:id="@+id/swLow" style="@style/ColorSwatch" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/btnLow" style="@style/ColorButton" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnResetColors"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Reset colors" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- ============ UPDATES ============ -->
+            <LinearLayout
+                android:id="@+id/paneUpdates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="UPDATE EVERY" />
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chipsInterval"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip15"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="15 min" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip30"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="30 min" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip60"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="1 hour" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip120"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="2 hours" />
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip240"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="4 hours" />
+
+                        </com.google.android.material.chip.ChipGroup>
+
+                        <TextView
+                            style="@style/Hint"
+                            android:layout_marginTop="8dp"
+                            android:text="Tap the widget to refresh it any time. The watch app also sends its level when charging starts or stops." />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="TIPS" />
+
+                        <TextView
+                            style="@style/Hint"
+                            android:text="Add the widget from your launcher's widget list (long-press the home screen, then Widgets, then Battery). For reliable updates set this app's battery usage to Unrestricted, and open the watch app once." />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="TROUBLESHOOTING" />
+
+                        <TextView
+                            android:id="@+id/tvDiag"
+                            style="@style/Hint" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
+</LinearLayout>

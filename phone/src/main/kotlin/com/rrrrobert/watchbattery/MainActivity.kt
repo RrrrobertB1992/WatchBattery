@@ -1,7 +1,6 @@
 package com.rrrrobert.watchbattery
 
-import android.app.Activity
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -9,20 +8,24 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.CheckBox
+import android.widget.CompoundButton
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.EditText
 import android.widget.GridLayout
 import android.widget.LinearLayout
-import android.widget.RadioGroup
 import android.widget.SeekBar
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.color.DynamicColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.tabs.TabLayout
 
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
     private companion object { const val REQ_BT = 7; const val REQ_ASSOC = 8 }
     private lateinit var tvStatus: TextView
     private lateinit var tvAge: TextView
@@ -34,8 +37,10 @@ class MainActivity : Activity() {
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> runOnUiThread { showState() } }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        setupTabs()
         tvStatus = findViewById(R.id.tvStatus)
         tvAge = findViewById(R.id.tvAge)
         tvOpacity = findViewById(R.id.tvOpacity)
@@ -45,19 +50,15 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Asking the watch…", Toast.LENGTH_SHORT).show()
         }
 
-        val labels = listOf("15 minutes", "30 minutes", "1 hour", "2 hours", "4 hours")
-        val minutes = listOf(15, 30, 60, 120, 240)
-        val spinner = findViewById<Spinner>(R.id.spInterval)
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, labels)
-        spinner.setSelection(minutes.indexOf(Prefs.intervalMinutes(this)).coerceAtLeast(0), false)
-        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                if (minutes[position] == Prefs.intervalMinutes(this@MainActivity)) return
-                Prefs.setIntervalMinutes(this@MainActivity, minutes[position])
-                Scheduler.reschedule(this@MainActivity)
-                BatteryWidgetProvider.updateAll(this@MainActivity)
-            }
-            override fun onNothingSelected(parent: AdapterView<*>) {}
+        val chipMinutes = mapOf(R.id.chip15 to 15, R.id.chip30 to 30, R.id.chip60 to 60, R.id.chip120 to 120, R.id.chip240 to 240)
+        val chips = findViewById<ChipGroup>(R.id.chipsInterval)
+        chips.check(chipMinutes.entries.firstOrNull { it.value == Prefs.intervalMinutes(this) }?.key ?: R.id.chip15)
+        chips.setOnCheckedStateChangeListener { _, ids ->
+            val m = chipMinutes[ids.firstOrNull()] ?: return@setOnCheckedStateChangeListener
+            if (m == Prefs.intervalMinutes(this)) return@setOnCheckedStateChangeListener
+            Prefs.setIntervalMinutes(this, m)
+            Scheduler.reschedule(this)
+            BatteryWidgetProvider.updateAll(this)
         }
 
         val bar = findViewById<SeekBar>(R.id.sbOpacity)
@@ -93,14 +94,43 @@ class MainActivity : Activity() {
         super.onStop()
     }
 
+    // ---- Tabs and live preview ----
+
+    private fun setupTabs() {
+        val tabs = findViewById<TabLayout>(R.id.tabs)
+        val panes = listOf(R.id.paneDevices, R.id.paneLook, R.id.paneColors, R.id.paneUpdates).map { findViewById<View>(it) }
+        listOf("Devices", "Look", "Colors", "Updates").forEach { tabs.addTab(tabs.newTab().setText(it)) }
+        tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                panes.forEachIndexed { i, v -> v.visibility = if (i == tab.position) View.VISIBLE else View.GONE }
+                findViewById<View>(R.id.scroll).scrollTo(0, 0)
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab) {}
+            override fun onTabReselected(tab: TabLayout.Tab) {}
+        })
+    }
+
+    /** Draws the real widget (same renderer) in the preview box, sized for however many devices are shown. */
+    private fun updatePreview() {
+        val n = listOf(Prefs.showWatch(this), Prefs.showPhone(this), Prefs.showHeadset(this)).count { it }.coerceAtLeast(1)
+        val wDp = if (n == 1) 96 else 96 * n
+        val holder = findViewById<FrameLayout>(R.id.previewHolder)
+        holder.layoutParams = (holder.layoutParams as FrameLayout.LayoutParams).apply {
+            width = (wDp * dp).toInt()
+            height = (116 * dp).toInt()
+        }
+        findViewById<ImageView>(R.id.widget_image).setImageBitmap(WidgetRenderer.render(this, wDp * 4, 116 * 4))
+        findViewById<ImageView>(R.id.widget_bg).imageAlpha = Prefs.bgAlpha(this) * 255 / 100
+    }
+
     // ---- Which batteries, and the style ----
 
     private fun setupDevices() {
-        val watch = findViewById<CheckBox>(R.id.cbShowWatch)
-        val phone = findViewById<CheckBox>(R.id.cbShowPhone)
+        val watch = findViewById<CompoundButton>(R.id.cbShowWatch)
+        val phone = findViewById<CompoundButton>(R.id.cbShowPhone)
         watch.isChecked = Prefs.showWatch(this)
         phone.isChecked = Prefs.showPhone(this)
-        val headset = findViewById<CheckBox>(R.id.cbShowHeadset)
+        val headset = findViewById<CompoundButton>(R.id.cbShowHeadset)
         headset.isChecked = Prefs.showHeadset(this)
         // At least one has to stay on, otherwise the widget would be empty.
         watch.setOnCheckedChangeListener { _, checked ->
@@ -122,10 +152,11 @@ class MainActivity : Activity() {
         }
         findViewById<Button>(R.id.btnPickHeadset).setOnClickListener { chooseHeadset() }
 
-        val style = findViewById<RadioGroup>(R.id.rgStyle)
-        style.check(if (Prefs.style(this) == "fill") R.id.rbFill else R.id.rbRing)
-        style.setOnCheckedChangeListener { _, id ->
-            Prefs.setStyle(this, if (id == R.id.rbFill) "fill" else "ring")
+        val style = findViewById<MaterialButtonToggleGroup>(R.id.rgStyle)
+        style.check(if (Prefs.style(this) == "fill") R.id.btnFill else R.id.btnRing)
+        style.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            Prefs.setStyle(this, if (id == R.id.btnFill) "fill" else "ring")
             BatteryWidgetProvider.updateAll(this)
         }
     }
@@ -141,7 +172,7 @@ class MainActivity : Activity() {
             return
         }
         val names = devices.map { it.name ?: it.address }.toTypedArray()
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Choose headphones")
             .setItems(names) { _, i ->
                 Prefs.setHeadset(this, devices[i].address, names[i])
@@ -190,7 +221,7 @@ class MainActivity : Activity() {
         val instant = if (address != null && HeadsetPresence.isAssociated(this, address)) "on"
             else "not set up (tap Change and choose the headphones again)"
         val event = Prefs.lastBluetoothEvent(this) ?: "none yet"
-        findViewById<TextView>(R.id.tvDiag).text = "Troubleshooting\nInstant headphone updates: $instant\nLast Bluetooth event: $event"
+        findViewById<TextView>(R.id.tvDiag).text = "Instant headphone updates: $instant\nLast Bluetooth event: $event"
     }
 
     // ---- Colors and thresholds ----
@@ -231,7 +262,7 @@ class MainActivity : Activity() {
             Prefs.resetColors(this)
             colorsChanged()
         }
-        val iconBox = findViewById<CheckBox>(R.id.cbIconColor)
+        val iconBox = findViewById<CompoundButton>(R.id.cbIconColor)
         iconBox.isChecked = Prefs.iconMatchesRing(this)
         iconBox.setOnCheckedChangeListener { _, checked ->
             Prefs.setIconMatchesRing(this, checked)
@@ -310,7 +341,7 @@ class MainActivity : Activity() {
         }
         root.addView(grid)
         root.addView(hex)
-        dialog = AlertDialog.Builder(this)
+        dialog = MaterialAlertDialogBuilder(this)
             .setTitle(title)
             .setView(root)
             .setPositiveButton("Use custom") { _, _ ->
@@ -331,6 +362,7 @@ class MainActivity : Activity() {
 
     private fun showState() {
         showHeadsetStatus()
+        updatePreview()
         val s = Prefs.state(this)
         if (s == null) {
             tvStatus.text = "No reading yet"
