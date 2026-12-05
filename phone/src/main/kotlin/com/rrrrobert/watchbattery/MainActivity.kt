@@ -155,7 +155,7 @@ class MainActivity : AppCompatActivity() {
             R.id.chipBtHeadphones to "headphones", R.id.chipBtSpeaker to "speaker", R.id.chipBtEarbuds to "earbuds",
             R.id.chipBtController to "controller", R.id.chipBtGeneric to "generic",
         )
-        val btChips = findViewById<ChipGroup>(R.id.chipsBtIcon)
+        val btChips = findViewById<MaterialButtonToggleGroup>(R.id.chipsBtIcon)
         val d = resources.displayMetrics.density
         val tint = android.content.res.ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
@@ -165,24 +165,17 @@ class MainActivity : AppCompatActivity() {
             ),
         )
         for ((id, kind) in btIcons) {
-            val chip = findViewById<com.google.android.material.chip.Chip>(id)
+            val btn = findViewById<com.google.android.material.button.MaterialButton>(id)
             val b = android.graphics.Bitmap.createBitmap(120, 120, android.graphics.Bitmap.Config.ARGB_8888)
             WidgetRenderer.drawBluetoothIcon(android.graphics.Canvas(b), 60f, 60f, 120f * 2.4f, Color.WHITE, kind)
-            chip.text = ""
-            chip.chipIcon = android.graphics.drawable.BitmapDrawable(resources, b)
-            chip.isChipIconVisible = true
-            chip.isCheckedIconVisible = false
-            chip.chipIconTint = tint
-            chip.chipIconSize = 30 * d
-            chip.chipMinHeight = 52 * d
-            chip.iconStartPadding = 12 * d
-            chip.iconEndPadding = 12 * d
-            chip.textStartPadding = 0f
-            chip.textEndPadding = 0f
+            btn.icon = android.graphics.drawable.BitmapDrawable(resources, b)
+            btn.iconTint = tint
+            btn.iconSize = (30 * d).toInt()
         }
         btChips.check(btIcons.entries.firstOrNull { it.value == Prefs.btIcon(this) }?.key ?: R.id.chipBtHeadphones)
-        btChips.setOnCheckedStateChangeListener { _, ids ->
-            val kind = btIcons[ids.firstOrNull()] ?: return@setOnCheckedStateChangeListener
+        btChips.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            val kind = btIcons[id] ?: return@addOnButtonCheckedListener
             Prefs.setBtIcon(this, kind)
             BatteryWidgetProvider.updateAll(this)
         }
