@@ -62,6 +62,13 @@ object Prefs {
     fun setShowWatch(c: Context, v: Boolean) = sp(c).edit().putBoolean("showWatch", v).apply()
     fun setShowPhone(c: Context, v: Boolean) = sp(c).edit().putBoolean("showPhone", v).apply()
 
+    fun showHeadset(c: Context): Boolean = sp(c).getBoolean("showHeadset", false)
+    fun setShowHeadset(c: Context, v: Boolean) = sp(c).edit().putBoolean("showHeadset", v).apply()
+    fun headsetAddress(c: Context): String? = sp(c).getString("headsetAddress", null)
+    fun headsetName(c: Context): String? = sp(c).getString("headsetName", null)
+    fun setHeadset(c: Context, address: String, name: String) =
+        sp(c).edit().putString("headsetAddress", address).putString("headsetName", name).apply()
+
     /** "ring" or "fill". */
     fun style(c: Context): String = sp(c).getString("style", "ring") ?: "ring"
     fun setStyle(c: Context, v: String) = sp(c).edit().putString("style", v).apply()

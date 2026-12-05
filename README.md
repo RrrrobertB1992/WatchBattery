@@ -4,7 +4,7 @@ A home-screen widget (works with any launcher that supports widgets) showing you
 with a watch icon in the middle, the percentage underneath, and a bolt inside the icon while it charges.
 The ring color changes with the level, and the thresholds and colors are configurable in the app.
 
-The widget can show the watch, the phone, or both (side by side or stacked, depending on its size), as a ring or as a fill style where the device icon itself fills from the bottom. Everything is chosen in the app, and all settings are shared.
+The widget can show the watch, the phone and a paired Bluetooth headset (any combination, side by side or stacked depending on its size), as a ring or as a fill style where the device icon itself fills from the bottom. Everything is chosen in the app, and all settings are shared.
 
 - `wear/`  – watch app. Reads its battery and sends it to the phone over the Wear Data Layer.
 - `phone/` – phone app. Receives the reading, draws the widget bitmap, schedules refreshes, settings screen.

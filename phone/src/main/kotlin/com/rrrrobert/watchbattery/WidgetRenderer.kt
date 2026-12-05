@@ -15,7 +15,7 @@ import android.graphics.SweepGradient
 import android.graphics.Typeface
 import kotlin.math.max
 
-enum class Device { WATCH, PHONE }
+enum class Device { WATCH, PHONE, HEADSET }
 
 /**
  * Draws the widget: one gauge per enabled device (watch, phone), side by side in a wide widget or stacked
@@ -39,6 +39,7 @@ object WidgetRenderer {
         val items = buildList {
             if (Prefs.showWatch(context)) add(Device.WATCH to Prefs.state(context))
             if (Prefs.showPhone(context)) add(Device.PHONE to PhoneBattery.read(context))
+            if (Prefs.showHeadset(context)) add(Device.HEADSET to HeadphoneBattery.read(context))
         }.ifEmpty { listOf(Device.WATCH to Prefs.state(context)) }
 
         val w = width.toFloat()
@@ -114,7 +115,11 @@ object WidgetRenderer {
         }
 
         val iconColor = if (state != null && Prefs.iconMatchesRing(context)) levelColor(context, state.percent) else look.fg
-        if (device == Device.WATCH) drawWatch(c, cx, ringCy, s, a(iconColor)) else drawPhone(c, cx, ringCy, s, a(iconColor))
+        when (device) {
+            Device.WATCH -> drawWatch(c, cx, ringCy, s, a(iconColor))
+            Device.PHONE -> drawPhone(c, cx, ringCy, s, a(iconColor))
+            Device.HEADSET -> drawHeadphones(c, cx, ringCy, s, a(iconColor))
+        }
         if (state?.charging == true) drawBolt(c, cx, ringCy, s * 0.10f, s * 0.19f, a(if (darkText) BOLT_DARK else BOLT))
 
         drawLabel(c, state, cx, oy + s * 0.94f, s, look)
@@ -132,7 +137,21 @@ object WidgetRenderer {
         val shape = Path()
         val top: Float
         val bottom: Float
-        if (device == Device.WATCH) {
+        if (device == Device.HEADSET) {
+            // Headband arc with an ear cup at each end.
+            val r = s * 0.25f
+            val bandW = s * 0.07f
+            val cupW = s * 0.13f
+            top = cy - r - bandW / 2
+            bottom = cy + s * 0.27f
+            val arc = Path().apply { addArc(RectF(cx - r, cy - r, cx + r, cy + r), 180f, 180f) }
+            val band = Path()
+            Paint().apply { style = Paint.Style.STROKE; strokeWidth = bandW }.getFillPath(arc, band)
+            shape.addPath(band)
+            val cr = s * 0.04f
+            shape.addRoundRect(RectF(cx - r - cupW / 2, cy - s * 0.03f, cx - r + cupW / 2, bottom), cr, cr, Path.Direction.CW)
+            shape.addRoundRect(RectF(cx + r - cupW / 2, cy - s * 0.03f, cx + r + cupW / 2, bottom), cr, cr, Path.Direction.CW)
+        } else if (device == Device.WATCH) {
             val bodyR = s * 0.20f
             val strapW = s * 0.22f
             val strapH = s * 0.13f
@@ -241,6 +260,24 @@ object WidgetRenderer {
         val slotH = s * 0.018f
         val slotY = y - halfH + s * 0.05f
         c.drawRoundRect(RectF(x - slotW / 2, slotY, x + slotW / 2, slotY + slotH), slotH / 2, slotH / 2, p)
+    }
+
+    /** Headphones: a headband arc with an ear cup at each end. The inside stays open. */
+    private fun drawHeadphones(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
+        val r = s * 0.115f
+        val cy = y + s * 0.02f
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            style = Paint.Style.STROKE
+            strokeWidth = s * 0.042f
+        }
+        c.drawArc(RectF(x - r, cy - r, x + r, cy + r), 180f, 180f, false, p)
+        p.style = Paint.Style.FILL
+        val cupW = s * 0.065f
+        val cupH = s * 0.13f
+        val cr = s * 0.02f
+        c.drawRoundRect(RectF(x - r - cupW / 2, cy - s * 0.015f, x - r + cupW / 2, cy + cupH), cr, cr, p)
+        c.drawRoundRect(RectF(x + r - cupW / 2, cy - s * 0.015f, x + r + cupW / 2, cy + cupH), cr, cr, p)
     }
 
     private fun drawBolt(c: Canvas, x: Float, y: Float, bw: Float, bh: Float, color: Int) {

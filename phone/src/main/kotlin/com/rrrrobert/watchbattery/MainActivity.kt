@@ -2,6 +2,7 @@ package com.rrrrobert.watchbattery
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.content.SharedPreferences
@@ -19,6 +20,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
+    private companion object { const val REQ_BT = 7 }
     private lateinit var tvStatus: TextView
     private lateinit var tvAge: TextView
     private lateinit var tvOpacity: TextView
@@ -92,23 +94,74 @@ class MainActivity : Activity() {
         val phone = findViewById<CheckBox>(R.id.cbShowPhone)
         watch.isChecked = Prefs.showWatch(this)
         phone.isChecked = Prefs.showPhone(this)
+        val headset = findViewById<CheckBox>(R.id.cbShowHeadset)
+        headset.isChecked = Prefs.showHeadset(this)
         // At least one has to stay on, otherwise the widget would be empty.
         watch.setOnCheckedChangeListener { _, checked ->
-            if (!checked && !phone.isChecked) { watch.isChecked = true; return@setOnCheckedChangeListener }
+            if (!checked && !phone.isChecked && !headset.isChecked) { watch.isChecked = true; return@setOnCheckedChangeListener }
             Prefs.setShowWatch(this, checked)
             BatteryWidgetProvider.updateAll(this)
         }
         phone.setOnCheckedChangeListener { _, checked ->
-            if (!checked && !watch.isChecked) { phone.isChecked = true; return@setOnCheckedChangeListener }
+            if (!checked && !watch.isChecked && !headset.isChecked) { phone.isChecked = true; return@setOnCheckedChangeListener }
             Prefs.setShowPhone(this, checked)
             BatteryWidgetProvider.updateAll(this)
         }
+        headset.setOnCheckedChangeListener { _, checked ->
+            if (!checked && !watch.isChecked && !phone.isChecked) { headset.isChecked = true; return@setOnCheckedChangeListener }
+            Prefs.setShowHeadset(this, checked)
+            if (checked && Prefs.headsetAddress(this) == null) chooseHeadset()
+            BatteryWidgetProvider.updateAll(this)
+            showHeadsetStatus()
+        }
+        findViewById<Button>(R.id.btnPickHeadset).setOnClickListener { chooseHeadset() }
 
         val style = findViewById<RadioGroup>(R.id.rgStyle)
         style.check(if (Prefs.style(this) == "fill") R.id.rbFill else R.id.rbRing)
         style.setOnCheckedChangeListener { _, id ->
             Prefs.setStyle(this, if (id == R.id.rbFill) "fill" else "ring")
             BatteryWidgetProvider.updateAll(this)
+        }
+    }
+
+    private fun chooseHeadset() {
+        if (!HeadphoneBattery.hasPermission(this)) {
+            requestPermissions(arrayOf("android.permission.BLUETOOTH_CONNECT"), REQ_BT)
+            return
+        }
+        val devices = HeadphoneBattery.pairedDevices(this)
+        if (devices.isEmpty()) {
+            Toast.makeText(this, "No paired Bluetooth devices found.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val names = devices.map { it.name ?: it.address }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Choose headphones")
+            .setItems(names) { _, i ->
+                Prefs.setHeadset(this, devices[i].address, names[i])
+                BatteryWidgetProvider.updateAll(this)
+                showHeadsetStatus()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_BT && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) chooseHeadset()
+        else if (requestCode == REQ_BT) Toast.makeText(this, "Bluetooth permission is needed to read the headphone battery.", Toast.LENGTH_LONG).show()
+    }
+
+    private fun showHeadsetStatus() {
+        val tv = findViewById<TextView>(R.id.tvHeadset)
+        val name = Prefs.headsetName(this)
+        tv.text = when {
+            name == null -> "No headphones chosen."
+            !HeadphoneBattery.hasPermission(this) -> "$name: Bluetooth permission needed."
+            else -> {
+                val level = Prefs.headsetAddress(this)?.let { HeadphoneBattery.level(this, it) }
+                if (level != null) "$name: $level%" else "$name: not connected, or it does not report a battery level."
+            }
         }
     }
 
@@ -249,6 +302,7 @@ class MainActivity : Activity() {
     }
 
     private fun showState() {
+        showHeadsetStatus()
         val s = Prefs.state(this)
         if (s == null) {
             tvStatus.text = "No reading yet"

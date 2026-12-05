@@ -49,10 +49,28 @@
             android:layout_height="wrap_content"
             android:text="Phone battery" />
 
+        <CheckBox
+            android:id="@+id/cbShowHeadset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Headphones" />
+
+        <Button
+            android:id="@+id/btnPickHeadset"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Choose headphones" />
+
+        <TextView
+            android:id="@+id/tvHeadset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="13sp" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="After turning one on or off, resize the widget to fit (two side by side need a wide widget, or a tall one to stack)."
+            android:text="After turning one on or off, resize the widget to fit (side by side needs a wide widget, stacked a tall one)."
             android:textSize="13sp" />
 
         <TextView
