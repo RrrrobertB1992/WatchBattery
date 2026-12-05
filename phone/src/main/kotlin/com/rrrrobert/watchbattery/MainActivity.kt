@@ -20,7 +20,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
-    private companion object { const val REQ_BT = 7 }
+    private companion object { const val REQ_BT = 7; const val REQ_ASSOC = 8 }
     private lateinit var tvStatus: TextView
     private lateinit var tvAge: TextView
     private lateinit var tvOpacity: TextView
@@ -78,6 +78,7 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        Prefs.headsetAddress(this)?.let { if (Prefs.showHeadset(this) && HeadsetPresence.isAssociated(this, it)) HeadsetPresence.startObserving(this, it) }
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(listener)
         showState()
     }
@@ -140,10 +141,28 @@ class MainActivity : Activity() {
             .setItems(names) { _, i ->
                 Prefs.setHeadset(this, devices[i].address, names[i])
                 BatteryWidgetProvider.updateAll(this)
+                setupPresence(devices[i].address)
                 showHeadsetStatus()
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    /** Links the app with the headset so the system wakes it when the headset connects or disconnects. */
+    private fun setupPresence(address: String) {
+        if (!HeadsetPresence.supported) {
+            Toast.makeText(this, "Instant updates on connect need Android 13 or newer.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (HeadsetPresence.isAssociated(this, address)) {
+            HeadsetPresence.startObserving(this, address)
+            showHeadsetStatus()
+            return
+        }
+        HeadsetPresence.associate(this, address, REQ_ASSOC) { ok ->
+            if (!ok) Toast.makeText(this, "Could not set up instant updates. Make sure the headphones are on and connected, then choose them again.", Toast.LENGTH_LONG).show()
+            showHeadsetStatus()
+        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -155,7 +174,9 @@ class MainActivity : Activity() {
     private fun showHeadsetStatus() {
         val tv = findViewById<TextView>(R.id.tvHeadset)
         val name = Prefs.headsetName(this)
-        val last = Prefs.lastBluetoothEvent(this)?.let { "\nLast Bluetooth event: $it" } ?: "\nNo Bluetooth events received yet."
+        val auto = Prefs.headsetAddress(this)?.let { if (HeadsetPresence.isAssociated(this, it)) "\nInstant updates: on" else "\nInstant updates: not set up (choose the headphones again)" } ?: ""
+        val event = Prefs.lastBluetoothEvent(this)?.let { "\nLast Bluetooth event: $it" } ?: "\nNo Bluetooth events received yet."
+        val last = auto + event
         tv.text = when {
             name == null -> "No headphones chosen."
             !HeadphoneBattery.hasPermission(this) -> "$name: Bluetooth permission needed."
