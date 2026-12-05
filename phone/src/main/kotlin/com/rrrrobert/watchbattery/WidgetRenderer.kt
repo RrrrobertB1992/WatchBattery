@@ -270,7 +270,7 @@ object WidgetRenderer {
     }
 
     /** Ring style: headphones as an open outline, the other Bluetooth icons as small solid silhouettes. */
-    private fun drawBluetoothIcon(c: Canvas, x: Float, y: Float, s: Float, color: Int, kind: String) {
+    internal fun drawBluetoothIcon(c: Canvas, x: Float, y: Float, s: Float, color: Int, kind: String) {
         if (kind == "headphones") {
             drawHeadphones(c, x, y, s, color)
             return

@@ -156,6 +156,30 @@ class MainActivity : AppCompatActivity() {
             R.id.chipBtController to "controller", R.id.chipBtGeneric to "generic",
         )
         val btChips = findViewById<ChipGroup>(R.id.chipsBtIcon)
+        val d = resources.displayMetrics.density
+        val tint = android.content.res.ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(
+                com.google.android.material.color.MaterialColors.getColor(btChips, com.google.android.material.R.attr.colorOnSecondaryContainer),
+                com.google.android.material.color.MaterialColors.getColor(btChips, com.google.android.material.R.attr.colorOnSurface),
+            ),
+        )
+        for ((id, kind) in btIcons) {
+            val chip = findViewById<com.google.android.material.chip.Chip>(id)
+            val b = android.graphics.Bitmap.createBitmap(120, 120, android.graphics.Bitmap.Config.ARGB_8888)
+            WidgetRenderer.drawBluetoothIcon(android.graphics.Canvas(b), 60f, 60f, 120f * 2.4f, Color.WHITE, kind)
+            chip.text = ""
+            chip.chipIcon = android.graphics.drawable.BitmapDrawable(resources, b)
+            chip.isChipIconVisible = true
+            chip.isCheckedIconVisible = false
+            chip.chipIconTint = tint
+            chip.chipIconSize = 30 * d
+            chip.chipMinHeight = 52 * d
+            chip.iconStartPadding = 12 * d
+            chip.iconEndPadding = 12 * d
+            chip.textStartPadding = 0f
+            chip.textEndPadding = 0f
+        }
         btChips.check(btIcons.entries.firstOrNull { it.value == Prefs.btIcon(this) }?.key ?: R.id.chipBtHeadphones)
         btChips.setOnCheckedStateChangeListener { _, ids ->
             val kind = btIcons[ids.firstOrNull()] ?: return@setOnCheckedStateChangeListener
