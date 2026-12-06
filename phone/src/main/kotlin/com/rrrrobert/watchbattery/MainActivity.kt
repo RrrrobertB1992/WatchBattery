@@ -404,7 +404,7 @@ class MainActivity : AppCompatActivity() {
     // ---- History tab ----
 
     private var historyDevice = "watch"
-    private var historyRange = R.id.range24h
+    private var historyRange = R.id.range12h
 
     private fun setupHistory() {
         val group = findViewById<MaterialButtonToggleGroup>(R.id.historyDevice)
@@ -416,7 +416,7 @@ class MainActivity : AppCompatActivity() {
             updateHistory()
         }
         val range = findViewById<MaterialButtonToggleGroup>(R.id.historyRange)
-        range.check(R.id.range24h)
+        range.check(R.id.range12h)
         range.addOnButtonCheckedListener { _, id, checked ->
             if (!checked) return@addOnButtonCheckedListener
             historyRange = id

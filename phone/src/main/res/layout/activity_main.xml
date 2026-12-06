@@ -354,7 +354,7 @@
 
                 <com.google.android.material.card.MaterialCardView style="@style/Card">
                     <LinearLayout style="@style/CardBody">
-                        <TextView android:id="@+id/tvHistTitle" style="@style/CardTitle" android:text="LAST 24 HOURS" />
+                        <TextView android:id="@+id/tvHistTitle" style="@style/CardTitle" android:text="LAST 12 HOURS" />
 
                         <com.google.android.material.button.MaterialButtonToggleGroup
                             android:id="@+id/historyRange"
