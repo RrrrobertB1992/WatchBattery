@@ -139,7 +139,8 @@ class HistoryChartView @JvmOverloads constructor(context: Context, attrs: Attrib
         if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_MOVE) {
             val f = ((e.x - left) / (right - left)).coerceIn(0f, 1f)
             val raw = (end - span) + (f * span).toLong()
-            var t = Math.round(raw.toDouble() / step) * step
+            val off = java.util.TimeZone.getDefault().getOffset(raw)
+            var t = Math.round((raw + off).toDouble() / step) * step - off
             if (t > end) t = end
             selected = t
             onSelect?.invoke(t, History.levelAt(samples, t))
