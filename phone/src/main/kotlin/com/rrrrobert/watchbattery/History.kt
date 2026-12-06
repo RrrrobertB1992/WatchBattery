@@ -72,13 +72,28 @@ object History {
         return drop / (ms / 3_600_000.0)
     }
 
-    /** Time of the most recent charging, or of the last jump up in level; null if none in the log. */
-    fun lastChargeTime(samples: List<Sample>): Long? {
+    /** The most recent reading while charging, or just after the last jump up in level; null if none in the log. */
+    fun lastCharge(samples: List<Sample>): Sample? {
         for (i in samples.indices.reversed()) {
-            if (samples[i].charging) return samples[i].t
-            if (i > 0 && samples[i].percent - samples[i - 1].percent >= 2) return samples[i].t
+            if (samples[i].charging) return samples[i]
+            if (i > 0 && samples[i].percent - samples[i - 1].percent >= 2) return samples[i]
         }
         return null
+    }
+
+    fun lastChargeTime(samples: List<Sample>): Long? = lastCharge(samples)?.t
+
+    /** How fast the current charge is going in percent per hour, from the readings since it began. Null if too little data. */
+    fun chargeRate(samples: List<Sample>): Double? {
+        if (samples.lastOrNull()?.charging != true) return null
+        var i = samples.size - 1
+        while (i > 0 && samples[i - 1].charging) i--
+        val first = samples[i]
+        val last = samples.last()
+        val ms = last.t - first.t
+        val gain = last.percent - first.percent
+        if (ms < 10L * 60 * 1000 || gain < 2) return null
+        return gain / (ms / 3_600_000.0)
     }
 
     /** The level at [t]: interpolated between neighbours, or null if there is no reading near it. */
