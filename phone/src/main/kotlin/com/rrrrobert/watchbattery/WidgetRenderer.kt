@@ -241,6 +241,19 @@ object WidgetRenderer {
         )
     }
 
+    /** A small square icon of a device, for the app header. */
+    internal fun deviceIcon(context: Context, device: Device, px: Int, color: Int): Bitmap {
+        val b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        val c = Canvas(b)
+        val h = px / 2f
+        when (device) {
+            Device.WATCH -> drawWatch(c, h, h, px * 1.7f, color)
+            Device.PHONE -> drawPhone(c, h, h, px * 2.4f, color)
+            Device.HEADSET -> drawBluetoothIcon(c, h, h, px * 2.4f, color, Prefs.btIcon(context))
+        }
+        return b
+    }
+
     /** Round watch: a thick ring for the body with a strap above and below. The inside stays hollow. */
     private fun drawWatch(c: Canvas, x: Float, y: Float, s: Float, color: Int) {
         val bodyStroke = s * 0.052f
