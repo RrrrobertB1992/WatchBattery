@@ -78,6 +78,7 @@ class MainActivity : AppCompatActivity() {
 
         setupDevices()
         setupColors()
+        setupHistory()
 
         val live = findViewById<CompoundButton>(R.id.cbLive)
         live.isChecked = Prefs.liveUpdates(this)
@@ -110,12 +111,13 @@ class MainActivity : AppCompatActivity() {
     private fun setupTabs() {
         val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
         val panes = mapOf(
-            R.id.nav_devices to R.id.paneDevices, R.id.nav_look to R.id.paneLook,
+            R.id.nav_devices to R.id.paneDevices, R.id.nav_history to R.id.paneHistory, R.id.nav_look to R.id.paneLook,
             R.id.nav_colors to R.id.paneColors, R.id.nav_updates to R.id.paneUpdates,
         )
         nav.setOnItemSelectedListener { item ->
             panes.forEach { (menuId, paneId) -> findViewById<View>(paneId).visibility = if (menuId == item.itemId) View.VISIBLE else View.GONE }
             findViewById<View>(R.id.scroll).scrollTo(0, 0)
+            if (item.itemId == R.id.nav_history) updateHistory()
             true
         }
     }
@@ -399,7 +401,58 @@ class MainActivity : AppCompatActivity() {
         tvOpacity.text = "Background opacity: $p%"
     }
 
+    // ---- History tab ----
+
+    private var historyDevice = "watch"
+
+    private fun setupHistory() {
+        val group = findViewById<MaterialButtonToggleGroup>(R.id.historyDevice)
+        group.check(R.id.histWatch)
+        group.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            historyDevice = when (id) { R.id.histPhone -> "phone"; R.id.histHeadset -> "headset"; else -> "watch" }
+            findViewById<TextView>(R.id.tvHistPick).text = "Touch the graph to see the level at a time"
+            updateHistory()
+        }
+        findViewById<HistoryChartView>(R.id.historyChart).onSelect = { time, level ->
+            val tv = findViewById<TextView>(R.id.tvHistPick)
+            if (time == null) tv.text = "Touch the graph to see the level at a time"
+            else {
+                val day = if (DateUtils.isToday(time)) "Today" else if (DateUtils.isToday(time + DateUtils.DAY_IN_MILLIS)) "Yesterday" else ""
+                val clock = android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(time))
+                val head = if (day.isEmpty()) clock else "$day $clock"
+                tv.text = if (level == null) "$head \u00b7 no reading" else "$head \u00b7 ${level.first}%" + if (level.second) " (charging)" else ""
+            }
+        }
+    }
+
+    private fun updateHistory() {
+        val now = System.currentTimeMillis()
+        val hour = DateUtils.HOUR_IN_MILLIS
+        val all = History.load(this, historyDevice)
+        fun rate(from: Long) = History.drainRate(all, from, now)?.let { String.format("%.1f %%/h", it) } ?: "not enough data"
+        findViewById<TextView>(R.id.tvRate3).text = rate(now - 3 * hour)
+        findViewById<TextView>(R.id.tvRate12).text = rate(now - 12 * hour)
+        findViewById<TextView>(R.id.tvRate24).text = rate(now - 24 * hour)
+        val charged = History.lastChargeTime(all)
+        findViewById<TextView>(R.id.tvRateCharge).text =
+            if (charged == null) "no charge in the log" else rate(charged)
+        val r3 = History.drainRate(all, now - 3 * hour, now)
+        val last = all.lastOrNull()
+        findViewById<TextView>(R.id.tvLeft).text =
+            if (r3 != null && r3 > 0.1 && last != null && !last.charging) {
+                val h = last.percent / r3
+                "About ${if (h >= 48) "${(h / 24).toInt()} days" else String.format("%.0f hours", h)} left at the last 3 hours' rate."
+            } else if (last?.charging == true) "Charging now." else ""
+        val chart = findViewById<HistoryChartView>(R.id.historyChart)
+        chart.setData(all.filter { it.t >= now - 26 * hour })
+        findViewById<TextView>(R.id.tvHistNote).text =
+            if (all.isEmpty()) "No readings yet. History builds up as the widget updates, about every 15 minutes, and is kept for a week."
+            else "Lines break where the app had no reading for a while. Shaded green is charging."
+    }
+
     private fun showState() {
+        if (findViewById<View>(R.id.paneHistory).visibility == View.VISIBLE) updateHistory()
         showHeadsetStatus()
         updatePreview()
         val s = Prefs.state(this)

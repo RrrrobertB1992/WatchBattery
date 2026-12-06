@@ -40,6 +40,9 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         private const val BITMAP_LONG_SIDE = 480
 
         fun updateAll(context: Context) {
+            // Keep the history going even when no widget is on the home screen.
+            PhoneBattery.read(context)?.let { History.record(context, "phone", it) }
+            if (Prefs.headsetAddress(context) != null) HeadphoneBattery.read(context)?.let { History.record(context, "headset", it) }
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, BatteryWidgetProvider::class.java))
             ids.forEach { update(context, manager, it) }

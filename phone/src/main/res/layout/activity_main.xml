@@ -280,6 +280,102 @@
                     android:text="After changing devices, resize the widget to fit. Wide shows them side by side, tall stacks them." />
             </LinearLayout>
 
+            <!-- ============ HISTORY ============ -->
+            <LinearLayout
+                android:id="@+id/paneHistory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/historyDevice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton android:id="@+id/histWatch" style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Watch" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/histPhone" style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Phone" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/histHeadset" style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Bluetooth" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="DRAIN RATE" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="horizontal">
+
+                            <TextView style="@style/RowTitle" android:layout_width="0dp" android:layout_weight="1" android:text="Last 3 hours" />
+                            <TextView android:id="@+id/tvRate3" style="@style/RowTitle" android:layout_width="wrap_content" android:text="--" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="horizontal">
+
+                            <TextView style="@style/RowTitle" android:layout_width="0dp" android:layout_weight="1" android:text="Last 12 hours" />
+                            <TextView android:id="@+id/tvRate12" style="@style/RowTitle" android:layout_width="wrap_content" android:text="--" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="horizontal">
+
+                            <TextView style="@style/RowTitle" android:layout_width="0dp" android:layout_weight="1" android:text="Last 24 hours" />
+                            <TextView android:id="@+id/tvRate24" style="@style/RowTitle" android:layout_width="wrap_content" android:text="--" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="horizontal">
+
+                            <TextView style="@style/RowTitle" android:layout_width="0dp" android:layout_weight="1" android:text="Since last charge" />
+                            <TextView android:id="@+id/tvRateCharge" style="@style/RowTitle" android:layout_width="wrap_content" android:text="--" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvLeft"
+                            style="@style/Hint"
+                            android:layout_marginTop="10dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="LAST 24 HOURS" />
+
+                        <TextView
+                            android:id="@+id/tvHistPick"
+                            style="@style/RowTitle"
+                            android:layout_marginTop="4dp"
+                            android:text="Touch the graph to see the level at a time" />
+
+                        <com.rrrrobert.watchbattery.HistoryChartView
+                            android:id="@+id/historyChart"
+                            android:layout_width="match_parent"
+                            android:layout_height="220dp"
+                            android:layout_marginTop="8dp" />
+
+                        <TextView
+                            android:id="@+id/tvHistNote"
+                            style="@style/Hint"
+                            android:layout_marginTop="6dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
             <!-- ============ LOOK ============ -->
             <LinearLayout
                 android:id="@+id/paneLook"

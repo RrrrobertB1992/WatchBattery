@@ -29,6 +29,7 @@ object Prefs {
         val old = state(c)
         if (old != null && time < old.time) return
         sp(c).edit().putInt(K_PERCENT, percent).putBoolean(K_CHARGING, charging).putLong(K_TIME, time).apply()
+        History.record(c, "watch", WatchState(percent, charging, time))
     }
 
     fun intervalMinutes(c: Context): Int = sp(c).getInt(K_INTERVAL, 15).coerceAtLeast(15)
