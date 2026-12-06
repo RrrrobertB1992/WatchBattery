@@ -404,6 +404,7 @@ class MainActivity : AppCompatActivity() {
     // ---- History tab ----
 
     private var historyDevice = "watch"
+    private var historyRange = R.id.range24h
 
     private fun setupHistory() {
         val group = findViewById<MaterialButtonToggleGroup>(R.id.historyDevice)
@@ -411,6 +412,14 @@ class MainActivity : AppCompatActivity() {
         group.addOnButtonCheckedListener { _, id, checked ->
             if (!checked) return@addOnButtonCheckedListener
             historyDevice = when (id) { R.id.histPhone -> "phone"; R.id.histHeadset -> "headset"; else -> "watch" }
+            findViewById<TextView>(R.id.tvHistPick).text = "Touch the graph to see the level at a time"
+            updateHistory()
+        }
+        val range = findViewById<MaterialButtonToggleGroup>(R.id.historyRange)
+        range.check(R.id.range24h)
+        range.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            historyRange = id
             findViewById<TextView>(R.id.tvHistPick).text = "Touch the graph to see the level at a time"
             updateHistory()
         }
@@ -445,7 +454,15 @@ class MainActivity : AppCompatActivity() {
                 "About ${if (h >= 48) "${(h / 24).toInt()} days" else String.format("%.0f hours", h)} left at the last 3 hours' rate."
             } else if (last?.charging == true) "Charging now." else ""
         val chart = findViewById<HistoryChartView>(R.id.historyChart)
-        chart.setData(all.filter { it.t >= now - 26 * hour })
+        val (hours, stepMin, title) = when (historyRange) {
+            R.id.range12h -> Triple(12L, 15L, "LAST 12 HOURS")
+            R.id.range3d -> Triple(72L, 60L, "LAST 3 DAYS")
+            R.id.range7d -> Triple(168L, 180L, "LAST 7 DAYS")
+            else -> Triple(24L, 15L, "LAST 24 HOURS")
+        }
+        findViewById<TextView>(R.id.tvHistTitle).text = title
+        chart.setRange(hours * hour, stepMin * DateUtils.MINUTE_IN_MILLIS)
+        chart.setData(all)
         findViewById<TextView>(R.id.tvHistNote).text =
             if (all.isEmpty()) "No readings yet. History builds up as the widget updates, about every 15 minutes, and is kept for a week."
             else "Lines break where the app had no reading for a while. Charging stretches use a different color."

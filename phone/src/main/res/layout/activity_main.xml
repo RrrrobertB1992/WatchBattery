@@ -354,7 +354,21 @@
 
                 <com.google.android.material.card.MaterialCardView style="@style/Card">
                     <LinearLayout style="@style/CardBody">
-                        <TextView style="@style/CardTitle" android:text="LAST 24 HOURS" />
+                        <TextView android:id="@+id/tvHistTitle" style="@style/CardTitle" android:text="LAST 24 HOURS" />
+
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/historyRange"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.button.MaterialButton android:id="@+id/range12h" style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="12 h" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/range24h" style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="24 h" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/range3d" style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3 days" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/range7d" style="?attr/materialButtonOutlinedStyle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="7 days" />
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
 
                         <TextView
                             android:id="@+id/tvHistPick"

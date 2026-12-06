@@ -15,7 +15,8 @@ import java.util.Date
 class HistoryChartView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private var samples: List<History.Sample> = emptyList()
     private var end = System.currentTimeMillis()
-    private val span = 24L * 3600 * 1000
+    private var span = 24L * 3600 * 1000
+    private var step = 15L * 60 * 1000
     private var selected: Long? = null
     var onSelect: ((time: Long?, level: Pair<Int, Boolean>?) -> Unit)? = null
 
@@ -27,6 +28,14 @@ class HistoryChartView @JvmOverloads constructor(context: Context, attrs: Attrib
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 11f * d }
     private val marker = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 1.5f * d }
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+
+    /** Shows the last [spanMs] and snaps the marker to multiples of [stepMs]. */
+    fun setRange(spanMs: Long, stepMs: Long) {
+        if (spanMs != span) selected = null
+        span = spanMs
+        step = stepMs
+        invalidate()
+    }
 
     fun setData(list: List<History.Sample>) {
         samples = list
@@ -56,15 +65,35 @@ class HistoryChartView @JvmOverloads constructor(context: Context, attrs: Attrib
             text.textAlign = Paint.Align.RIGHT
             c.drawText("$p%", left - 6f * d, y(p) + 4f * d, text)
         }
-        // Time labels every 6 hours, on whole hours.
+        // Gridlines and labels: clock times for a day or less, day names for longer ranges.
         text.textAlign = Paint.Align.CENTER
-        val fmt = DateFormat.getTimeFormat(context)
         val hour = 3600_000L
-        var t = (end - span) / (6 * hour) * (6 * hour) + 6 * hour
-        while (t < end) {
-            c.drawLine(x(t), top, x(t), bottom, grid)
-            c.drawText(fmt.format(Date(t)), x(t), height - 6f * d, text)
-            t += 6 * hour
+        val zone = java.util.TimeZone.getDefault()
+        val start = end - span
+        if (span <= 24 * hour) {
+            val tick = if (span <= 12 * hour) 3 * hour else 6 * hour
+            val fmt = DateFormat.getTimeFormat(context)
+            var t = start
+            // First whole-hour tick (in local time) after the start.
+            t = (((start + zone.getOffset(start)) / tick) + 1) * tick - zone.getOffset(start)
+            while (t < end) {
+                c.drawLine(x(t), top, x(t), bottom, grid)
+                c.drawText(fmt.format(Date(t)), x(t), height - 6f * d, text)
+                t += tick
+            }
+        } else {
+            val cal = java.util.Calendar.getInstance()
+            cal.timeInMillis = start
+            cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 0)
+            cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0)
+            val dayFmt = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault())
+            while (cal.timeInMillis < end + 24 * hour) {
+                val mid = cal.timeInMillis
+                if (mid > start && mid < end) c.drawLine(x(mid), top, x(mid), bottom, grid)
+                val noon = mid + 12 * hour
+                if (noon > start && noon < end) c.drawText(dayFmt.format(Date(noon)), x(noon), height - 6f * d, text)
+                cal.add(java.util.Calendar.DAY_OF_YEAR, 1)
+            }
         }
 
         // Line and shaded area, one piece per stretch without a long gap; charging stretches use another color.
@@ -110,7 +139,6 @@ class HistoryChartView @JvmOverloads constructor(context: Context, attrs: Attrib
         if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_MOVE) {
             val f = ((e.x - left) / (right - left)).coerceIn(0f, 1f)
             val raw = (end - span) + (f * span).toLong()
-            val step = 15L * 60 * 1000
             var t = Math.round(raw.toDouble() / step) * step
             if (t > end) t = end
             selected = t
