@@ -448,7 +448,7 @@ class MainActivity : AppCompatActivity() {
         chart.setData(all.filter { it.t >= now - 26 * hour })
         findViewById<TextView>(R.id.tvHistNote).text =
             if (all.isEmpty()) "No readings yet. History builds up as the widget updates, about every 15 minutes, and is kept for a week."
-            else "Lines break where the app had no reading for a while. Shaded green is charging."
+            else "Lines break where the app had no reading for a while. Charging stretches use a different color."
     }
 
     private fun showState() {
