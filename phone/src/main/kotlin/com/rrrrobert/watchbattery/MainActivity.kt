@@ -27,6 +27,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MainActivity : AppCompatActivity() {
     private companion object { const val REQ_BT = 7; const val REQ_ASSOC = 8; const val REQ_NOTIF = 9 }
+    private lateinit var tvStatus: TextView
     private lateinit var tvAge: TextView
     private lateinit var tvOpacity: TextView
     private lateinit var sbMid: SeekBar
@@ -40,6 +41,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         setupTabs()
+        tvStatus = findViewById(R.id.tvStatus)
         tvAge = findViewById(R.id.tvAge)
         tvOpacity = findViewById(R.id.tvOpacity)
 
@@ -120,16 +122,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Draws the real widget (same renderer) in the preview box, sized for however many devices are shown. */
+    /** Draws the widget (same renderer) in the preview box, always with all three devices; ones switched off are faded. */
     private fun updatePreview() {
-        val n = listOf(Prefs.showWatch(this), Prefs.showPhone(this), Prefs.showHeadset(this)).count { it }.coerceAtLeast(1)
-        val wDp = if (n == 1) 96 else 96 * n
+        val wDp = 96 * 3   // always all three; devices switched off are faded
         val holder = findViewById<FrameLayout>(R.id.previewHolder)
         holder.layoutParams = (holder.layoutParams as FrameLayout.LayoutParams).apply {
             width = (wDp * dp).toInt()
             height = (116 * dp).toInt()
         }
-        findViewById<ImageView>(R.id.widget_image).setImageBitmap(WidgetRenderer.render(this, wDp * 4, 116 * 4))
+        findViewById<ImageView>(R.id.widget_image).setImageBitmap(WidgetRenderer.render(this, wDp * 4, 116 * 4, showAll = true))
         findViewById<ImageView>(R.id.widget_bg).imageAlpha = Prefs.bgAlpha(this) * 255 / 100
     }
 
@@ -466,37 +467,17 @@ class MainActivity : AppCompatActivity() {
             else "Lines break where the app had no reading for a while. Charging stretches use a different color."
     }
 
-    /** The three devices in the header: icon and level, dimmed when switched off in the settings. */
-    private fun updateHeader() {
-        val iconColor = com.google.android.material.color.MaterialColors.getColor(
-            tvAge, com.google.android.material.R.attr.colorOnSurface, Color.WHITE,
-        )
-        val headsetAddress = Prefs.headsetAddress(this)
-        val headset = if (headsetAddress != null) HeadphoneBattery.read(this) else null
-        data class Row(val device: Device, val box: Int, val icon: Int, val text: Int, val state: WatchState?, val on: Boolean)
-        val rows = listOf(
-            Row(Device.WATCH, R.id.hdrWatch, R.id.hdrWatchIcon, R.id.hdrWatchText, Prefs.state(this), Prefs.showWatch(this)),
-            Row(Device.PHONE, R.id.hdrPhone, R.id.hdrPhoneIcon, R.id.hdrPhoneText, PhoneBattery.read(this), Prefs.showPhone(this)),
-            Row(Device.HEADSET, R.id.hdrHeadset, R.id.hdrHeadsetIcon, R.id.hdrHeadsetText, headset, Prefs.showHeadset(this)),
-        )
-        for (r in rows) {
-            findViewById<View>(r.box).alpha = if (r.on) 1f else 0.4f
-            findViewById<ImageView>(r.icon).setImageBitmap(WidgetRenderer.deviceIcon(this, r.device, (24 * dp).toInt(), iconColor))
-            findViewById<TextView>(r.text).text =
-                if (r.state == null) "--" else "${r.state.percent}%" + if (r.state.charging) " \u26A1" else ""
-        }
-    }
-
     private fun showState() {
         if (findViewById<View>(R.id.paneHistory).visibility == View.VISIBLE) updateHistory()
         showHeadsetStatus()
         updatePreview()
-        updateHeader()
         val s = Prefs.state(this)
         if (s == null) {
+            tvStatus.text = "No reading yet"
             tvAge.text = "Open the watch app once, then tap Refresh now."
         } else {
-            tvAge.text = "Watch updated " + DateUtils.getRelativeTimeSpanString(
+            tvStatus.text = "Watch: ${s.percent}%" + if (s.charging) " (charging)" else ""
+            tvAge.text = "Updated " + DateUtils.getRelativeTimeSpanString(
                 s.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS,
             )
         }
