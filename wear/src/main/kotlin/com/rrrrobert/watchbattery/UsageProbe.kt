@@ -9,6 +9,8 @@ import android.content.pm.PackageManager
  * Android only grants through adb:
  *   adb shell pm grant com.rrrrobert.watchbattery android.permission.BATTERY_STATS
  *   adb shell pm grant com.rrrrobert.watchbattery android.permission.DUMP
+ *   adb shell pm grant com.rrrrobert.watchbattery android.permission.PACKAGE_USAGE_STATS
+ * (dumpsys batterystats needs DUMP and PACKAGE_USAGE_STATS together.)
  */
 object UsageProbe {
     fun run(context: Context): String {
@@ -16,12 +18,16 @@ object UsageProbe {
         fun has(p: String) = context.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
         out.appendLine("BATTERY_STATS: " + if (has("android.permission.BATTERY_STATS")) "granted" else "NOT granted")
         out.appendLine("DUMP: " + if (has("android.permission.DUMP")) "granted" else "NOT granted")
-        out.appendLine()
-        out.appendLine("Route 1: BatteryStatsManager")
-        out.appendLine(try { route1(context) } catch (e: Throwable) { "failed: ${e.javaClass.simpleName}: ${e.message}" })
+        out.appendLine("PACKAGE_USAGE_STATS: " + if (has("android.permission.PACKAGE_USAGE_STATS")) "granted" else "NOT granted")
         out.appendLine()
         out.appendLine("Route 2: dumpsys batterystats")
         out.appendLine(try { route2() } catch (e: Throwable) { "failed: ${e.javaClass.simpleName}: ${e.message}" })
+        out.appendLine()
+        out.appendLine("Route 1: BatteryStatsManager")
+        out.appendLine(try { route1(context) } catch (e: Throwable) { "failed: ${e.javaClass.simpleName}: ${e.message}" })
+        out.appendLine("Methods: " + try {
+            Class.forName("android.os.BatteryStatsManager").methods.map { it.name }.filter { it.contains("Usage") || it.contains("Stats") }.distinct().joinToString()
+        } catch (e: Throwable) { "none (${e.javaClass.simpleName})" })
         return out.toString()
     }
 
@@ -59,7 +65,7 @@ object UsageProbe {
         proc.destroy()
         if (text.isBlank()) return "no output"
         val i = text.indexOf("Estimated power use")
-        if (i < 0) return "no power section. Start of output:\n" + text.lineSequence().take(6).joinToString("\n")
+        if (i < 0) return "no power section. Start of output:\n" + text.take(500).replace('\n', ' ')
         return text.substring(i).lineSequence().take(22).joinToString("\n")
     }
 }
