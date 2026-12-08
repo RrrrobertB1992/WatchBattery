@@ -122,16 +122,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Draws the real widget (same renderer) in the preview box, sized for however many devices are shown. */
+    /** Draws the widget (same renderer) in the preview box, always with all three devices; ones switched off are faded. */
     private fun updatePreview() {
-        val n = listOf(Prefs.showWatch(this), Prefs.showPhone(this), Prefs.showHeadset(this)).count { it }.coerceAtLeast(1)
-        val wDp = if (n == 1) 96 else 96 * n
+        val wDp = 96 * 3   // always all three; devices switched off are faded
         val holder = findViewById<FrameLayout>(R.id.previewHolder)
         holder.layoutParams = (holder.layoutParams as FrameLayout.LayoutParams).apply {
             width = (wDp * dp).toInt()
             height = (116 * dp).toInt()
         }
-        findViewById<ImageView>(R.id.widget_image).setImageBitmap(WidgetRenderer.render(this, wDp * 4, 116 * 4))
+        findViewById<ImageView>(R.id.widget_image).setImageBitmap(WidgetRenderer.render(this, wDp * 4, 116 * 4, showAll = true))
         findViewById<ImageView>(R.id.widget_bg).imageAlpha = Prefs.bgAlpha(this) * 255 / 100
     }
 

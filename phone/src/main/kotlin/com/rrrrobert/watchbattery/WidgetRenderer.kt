@@ -31,16 +31,28 @@ object WidgetRenderer {
     private const val RING_START = 135f   // bottom-left
     private const val RING_SWEEP = 270f   // clockwise over the top to bottom-right
 
-    /** Renders a transparent bitmap of the given size; the widget background is a separate layer. */
-    fun render(context: Context, width: Int, height: Int): Bitmap {
+    /**
+     * Renders a transparent bitmap of the given size; the widget background is a separate layer.
+     * With [showAll] (the preview in the app) all three devices are drawn, and the ones switched off are faded.
+     */
+    fun render(context: Context, width: Int, height: Int, showAll: Boolean = false): Bitmap {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bitmap)
 
-        val items = buildList {
-            if (Prefs.showWatch(context)) add(Device.WATCH to Prefs.state(context))
-            if (Prefs.showPhone(context)) add(Device.PHONE to PhoneBattery.read(context))
-            if (Prefs.showHeadset(context)) add(Device.HEADSET to HeadphoneBattery.read(context))
-        }.ifEmpty { listOf(Device.WATCH to Prefs.state(context)) }
+        data class Item(val device: Device, val state: WatchState?, val off: Boolean)
+        val items = if (showAll) {
+            listOf(
+                Item(Device.WATCH, Prefs.state(context), !Prefs.showWatch(context)),
+                Item(Device.PHONE, PhoneBattery.read(context), !Prefs.showPhone(context)),
+                Item(Device.HEADSET, HeadphoneBattery.read(context), !Prefs.showHeadset(context)),
+            )
+        } else {
+            buildList {
+                if (Prefs.showWatch(context)) add(Item(Device.WATCH, Prefs.state(context), false))
+                if (Prefs.showPhone(context)) add(Item(Device.PHONE, PhoneBattery.read(context), false))
+                if (Prefs.showHeadset(context)) add(Item(Device.HEADSET, HeadphoneBattery.read(context), false))
+            }.ifEmpty { listOf(Item(Device.WATCH, Prefs.state(context), false)) }
+        }
 
         val w = width.toFloat()
         val h = height.toFloat()
@@ -49,11 +61,13 @@ object WidgetRenderer {
         val cellW = if (n > 1 && !stacked) w / n else w
         val cellH = if (stacked) h / n else h
         val fill = Prefs.style(context) == "fill"
-        items.forEachIndexed { i, (device, state) ->
-            c.save()
-            c.translate(if (stacked) 0f else cellW * i, if (stacked) cellH * i else 0f)
+        items.forEachIndexed { i, (device, state, off) ->
+            val x = if (stacked) 0f else cellW * i
+            val y = if (stacked) cellH * i else 0f
+            val saved = if (off) c.saveLayerAlpha(x, y, x + cellW, y + cellH, 90) else c.save()
+            c.translate(x, y)
             if (fill) drawFill(c, context, device, state, cellW, cellH) else drawRing(c, context, device, state, cellW, cellH)
-            c.restore()
+            c.restoreToCount(saved)
         }
         return bitmap
     }
