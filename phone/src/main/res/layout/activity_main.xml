@@ -545,7 +545,7 @@
                         <TextView
                             style="@style/Hint"
                             android:layout_marginTop="6dp"
-                            android:text="The widget preview above the tabs. Hide it to see more of each tab; bring it back to watch your style and color changes." />
+                            android:text="The widget preview above the tabs. Hidden removes it everywhere except Look and Colors, where a small one stays so you can see your changes." />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>

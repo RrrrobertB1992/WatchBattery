@@ -118,13 +118,17 @@ class MainActivity : AppCompatActivity() {
             panes.forEach { (menuId, paneId) -> findViewById<View>(paneId).visibility = if (menuId == item.itemId) View.VISIBLE else View.GONE }
             findViewById<View>(R.id.scroll).scrollTo(0, 0)
             if (item.itemId == R.id.nav_history) updateHistory()
+            updatePreview()
             true
         }
     }
 
     /** Draws the widget (same renderer) in the preview box, always with all three devices; ones switched off are faded. */
     private fun updatePreview() {
-        val size = Prefs.previewSize(this)
+        val tab = findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId
+        val styling = tab == R.id.nav_look || tab == R.id.nav_colors
+        // Hidden still shows a small preview on Look and Colors, where you need to see your changes.
+        val size = Prefs.previewSize(this).let { if (it == "hidden" && styling) "small" else it }
         val frame = findViewById<View>(R.id.previewFrame)
         frame.visibility = if (size == "hidden") View.GONE else View.VISIBLE
         val pad = ((if (size == "small") 8 else 20) * dp).toInt()
