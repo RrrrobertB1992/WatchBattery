@@ -124,11 +124,17 @@ class MainActivity : AppCompatActivity() {
 
     /** Draws the widget (same renderer) in the preview box, always with all three devices; ones switched off are faded. */
     private fun updatePreview() {
+        val size = Prefs.previewSize(this)
+        val frame = findViewById<View>(R.id.previewFrame)
+        frame.visibility = if (size == "hidden") View.GONE else View.VISIBLE
+        val pad = ((if (size == "small") 8 else 20) * dp).toInt()
+        frame.setPadding(pad, pad, pad, pad)
+        val scale = if (size == "small") 0.55f else 1f
         val wDp = 96 * 3   // always all three; devices switched off are faded
         val holder = findViewById<FrameLayout>(R.id.previewHolder)
         holder.layoutParams = (holder.layoutParams as FrameLayout.LayoutParams).apply {
-            width = (wDp * dp).toInt()
-            height = (116 * dp).toInt()
+            width = (wDp * scale * dp).toInt()
+            height = (116 * scale * dp).toInt()
         }
         findViewById<ImageView>(R.id.widget_image).setImageBitmap(WidgetRenderer.render(this, wDp * 4, 116 * 4, showAll = true))
         findViewById<ImageView>(R.id.widget_bg).imageAlpha = Prefs.bgAlpha(this) * 255 / 100
@@ -190,6 +196,13 @@ class MainActivity : AppCompatActivity() {
             val kind = btIcons[id] ?: return@addOnButtonCheckedListener
             Prefs.setBtIcon(this, kind)
             BatteryWidgetProvider.updateAll(this)
+        }
+
+        val previewSize = findViewById<MaterialButtonToggleGroup>(R.id.rgPreviewSize)
+        previewSize.check(when (Prefs.previewSize(this)) { "small" -> R.id.btnPreviewSmall; "hidden" -> R.id.btnPreviewHidden; else -> R.id.btnPreviewFull })
+        previewSize.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            Prefs.setPreviewSize(this, when (id) { R.id.btnPreviewSmall -> "small"; R.id.btnPreviewHidden -> "hidden"; else -> "full" })
         }
 
         val style = findViewById<MaterialButtonToggleGroup>(R.id.rgStyle)

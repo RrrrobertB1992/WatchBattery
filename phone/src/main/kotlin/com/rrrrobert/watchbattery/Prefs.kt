@@ -116,4 +116,8 @@ object Prefs {
     /** "ring" or "fill". */
     fun style(c: Context): String = sp(c).getString("style", "ring") ?: "ring"
     fun setStyle(c: Context, v: String) = sp(c).edit().putString("style", v).apply()
+
+    /** Size of the widget preview at the top of the app: "full", "small" or "hidden". */
+    fun previewSize(c: Context): String = sp(c).getString("previewSize", "full") ?: "full"
+    fun setPreviewSize(c: Context, v: String) = sp(c).edit().putString("previewSize", v).apply()
 }
