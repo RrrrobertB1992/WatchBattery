@@ -7,7 +7,7 @@ import com.google.android.gms.wearable.WearableListenerService
 class BatteryRequestService : WearableListenerService() {
     override fun onMessageReceived(event: MessageEvent) {
         if (event.path == Protocol.PATH_REQUEST) {
-            BatteryPusher.push(applicationContext)
+            BatteryPusher.push(applicationContext, usageMinGapMs = 10 * 60 * 1000L)
             WearScheduler.ensurePeriodic(applicationContext)
         }
     }

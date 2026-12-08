@@ -6,7 +6,30 @@ import android.graphics.Color
 
 data class WatchState(val percent: Int, val charging: Boolean, val time: Long)
 
+/** The watch's per-app battery estimate (mAh) since its last charge. */
+class AppUsage(val names: List<String>, val mah: List<Float>, val capacity: Float, val drain: Float, val time: Long)
+
 object Prefs {
+    fun usage(c: Context): AppUsage? {
+        val raw = sp(c).getString("usageJson", null) ?: return null
+        return try {
+            val o = org.json.JSONObject(raw)
+            val n = o.getJSONArray("n"); val m = o.getJSONArray("m")
+            AppUsage(
+                (0 until n.length()).map { n.getString(it) },
+                (0 until m.length()).map { m.getDouble(it).toFloat() },
+                o.getDouble("cap").toFloat(), o.getDouble("drain").toFloat(), o.getLong("t"),
+            )
+        } catch (e: Exception) { null }
+    }
+
+    fun saveUsage(c: Context, u: AppUsage) {
+        val o = org.json.JSONObject()
+            .put("n", org.json.JSONArray(u.names)).put("m", org.json.JSONArray(u.mah.map { it.toDouble() }))
+            .put("cap", u.capacity.toDouble()).put("drain", u.drain.toDouble()).put("t", u.time)
+        sp(c).edit().putString("usageJson", o.toString()).apply()
+    }
+
     private const val NAME = "watchbattery"
     private const val K_PERCENT = "percent"
     private const val K_CHARGING = "charging"

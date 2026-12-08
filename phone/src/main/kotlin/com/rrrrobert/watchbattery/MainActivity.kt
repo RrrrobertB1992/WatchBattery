@@ -434,7 +434,58 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun updateUsage() {
+        val card = findViewById<View>(R.id.cardUsage)
+        card.visibility = if (historyDevice == "watch") View.VISIBLE else View.GONE
+        if (historyDevice != "watch") return
+        val sub = findViewById<TextView>(R.id.tvUsageSub)
+        val rows = findViewById<LinearLayout>(R.id.usageRows)
+        val note = findViewById<TextView>(R.id.tvUsageNote)
+        rows.removeAllViews()
+        val u = Prefs.usage(this)
+        if (u == null || u.capacity <= 0f) {
+            sub.text = "No data yet"
+            note.text = "The watch needs a one-time permission to share this. On a computer with adb connected to the watch, run:\n" +
+                "adb shell pm grant com.rrrrobert.watchbattery android.permission.DUMP\n" +
+                "adb shell pm grant com.rrrrobert.watchbattery android.permission.PACKAGE_USAGE_STATS\n" +
+                "The list then arrives within about an hour (or when you refresh)."
+            return
+        }
+        val used = if (u.drain > 0f) u.drain / u.capacity * 100f else 0f
+        sub.text = "Since the watch's last charge" + if (used > 0f) String.format(" \u00b7 about %.0f%% used in total", used) else ""
+        val top = u.mah.maxOrNull()?.takeIf { it > 0f } ?: 1f
+        val dp = resources.displayMetrics.density
+        val accent = com.google.android.material.color.MaterialColors.getColor(card, androidx.appcompat.R.attr.colorPrimary)
+        val track = com.google.android.material.color.MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurfaceVariant)
+        val max = minOf(u.names.size, 10)
+        for (i in 0 until max) {
+            val pct = u.mah[i] / u.capacity * 100f
+            val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, (6 * dp).toInt(), 0, 0) }
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            line.addView(TextView(this).apply {
+                text = u.names[i]; setTextAppearance(R.style.RowTitle)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            line.addView(TextView(this).apply {
+                text = if (pct < 0.1f) "<0.1%" else String.format("%.1f%%", pct); setTextAppearance(R.style.RowTitle)
+            })
+            val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                this.max = 1000
+                progress = (u.mah[i] / top * 1000f).toInt().coerceIn(0, 1000)
+                progressTintList = android.content.res.ColorStateList.valueOf(accent)
+                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(track)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (6 * dp).toInt()).apply { topMargin = (4 * dp).toInt() }
+            }
+            row.addView(line); row.addView(bar)
+            rows.addView(row)
+        }
+        val age = DateUtils.getRelativeTimeSpanString(u.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
+        note.text = "Estimated by the watch itself, as a share of its battery. Updated $age. " +
+            "These are rough: they cover only part of the total drain (the display and the link to the phone are not split out per app)."
+    }
+
     private fun updateHistory() {
+        updateUsage()
         val now = System.currentTimeMillis()
         val hour = DateUtils.HOUR_IN_MILLIS
         val all = History.load(this, historyDevice)
