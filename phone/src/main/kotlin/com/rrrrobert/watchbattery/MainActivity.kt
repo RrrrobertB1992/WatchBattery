@@ -448,11 +448,38 @@ class MainActivity : AppCompatActivity() {
             if (charged == null) "no charge in the log" else rate(charged)
         val r3 = History.drainRate(all, now - 3 * hour, now)
         val last = all.lastOrNull()
-        findViewById<TextView>(R.id.tvLeft).text =
-            if (r3 != null && r3 > 0.1 && last != null && !last.charging) {
+        fun span(ms: Long): String {
+            val m = ms / DateUtils.MINUTE_IN_MILLIS
+            return when {
+                m >= 48 * 60 -> "${m / (24 * 60)} d ${m % (24 * 60) / 60} h"
+                m >= 60 -> "${m / 60} h ${m % 60} m"
+                else -> "$m m"
+            }
+        }
+        val lines = ArrayList<String>()
+        if (last?.charging == true) {
+            val cr = History.chargeRate(all)
+            lines += when {
+                last.percent >= 100 -> "Fully charged."
+                cr != null -> "Charging now \u00b7 about ${span(((100 - last.percent) / cr * 3_600_000).toLong())} to full."
+                else -> "Charging now."
+            }
+        } else {
+            if (r3 != null && r3 > 0.1 && last != null) {
                 val h = last.percent / r3
-                "About ${if (h >= 48) "${(h / 24).toInt()} days" else String.format("%.0f hours", h)} left at the last 3 hours' rate."
-            } else if (last?.charging == true) "Charging now." else ""
+                lines += "About ${if (h >= 48) "${(h / 24).toInt()} days" else String.format("%.0f hours", h)} left at the last 3 hours' rate."
+            }
+            val avg = (charged?.let { History.drainRate(all, it, now) } ?: History.drainRate(all, now - 24 * hour, now))
+            if (avg != null && avg > 0.1) {
+                val life = 100 / avg
+                lines += "A full charge lasts about ${if (life >= 48) "${(life / 24).toInt()} days" else String.format("%.0f hours", life)} at the average since the last charge."
+            }
+            val lc = History.lastCharge(all)
+            if (lc != null && last != null) {
+                lines += "Off the charger for ${span(now - lc.t)} \u00b7 used ${maxOf(0, lc.percent - last.percent)}%."
+            }
+        }
+        findViewById<TextView>(R.id.tvLeft).text = lines.joinToString("\n")
         val chart = findViewById<HistoryChartView>(R.id.historyChart)
         val (hours, stepMin, title) = when (historyRange) {
             R.id.range12h -> Triple(12L, 15L, "LAST 12 HOURS")
