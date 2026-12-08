@@ -388,6 +388,39 @@
                             android:layout_marginTop="6dp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardUsage"
+                    style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="WATCH APP BATTERY USE" />
+
+                        <TextView
+                            android:id="@+id/tvUsageSub"
+                            style="@style/Hint"
+                            android:layout_marginTop="2dp" />
+
+                        <LinearLayout
+                            android:id="@+id/usageRows"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="vertical" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnUsageMore"
+                            style="?attr/materialButtonOutlinedStyle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tvUsageNote"
+                            style="@style/Hint"
+                            android:layout_marginTop="8dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
             <!-- ============ LOOK ============ -->
