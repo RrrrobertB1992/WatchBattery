@@ -24,13 +24,20 @@ class MainActivity : Activity() {
             text = "Send now"
             setOnClickListener { send() }
         }
-        setContentView(LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(pad, pad, pad, pad)
-            addView(level)
-            addView(status)
-            addView(button)
+        val usage = Button(this).apply {
+            text = "Usage test"
+            setOnClickListener { startActivity(android.content.Intent(this@MainActivity, UsageTestActivity::class.java)) }
+        }
+        setContentView(android.widget.ScrollView(this).apply {
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(pad, pad, pad, pad)
+                addView(level)
+                addView(status)
+                addView(button)
+                addView(usage)
+            })
         })
 
         WearScheduler.ensurePeriodic(this)
