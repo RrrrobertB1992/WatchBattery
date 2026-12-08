@@ -108,6 +108,9 @@ class MainActivity : AppCompatActivity() {
 
     // ---- Tabs and live preview ----
 
+    /** The tab being shown. Kept here because the nav bar only updates its own selection after the listener returns. */
+    private var currentTab = R.id.nav_devices
+
     private fun setupTabs() {
         val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
         val panes = mapOf(
@@ -115,6 +118,7 @@ class MainActivity : AppCompatActivity() {
             R.id.nav_colors to R.id.paneColors, R.id.nav_updates to R.id.paneUpdates,
         )
         nav.setOnItemSelectedListener { item ->
+            currentTab = item.itemId
             panes.forEach { (menuId, paneId) -> findViewById<View>(paneId).visibility = if (menuId == item.itemId) View.VISIBLE else View.GONE }
             findViewById<View>(R.id.scroll).scrollTo(0, 0)
             if (item.itemId == R.id.nav_history) updateHistory()
@@ -125,8 +129,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Draws the widget (same renderer) in the preview box, always with all three devices; ones switched off are faded. */
     private fun updatePreview() {
-        val tab = findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId
-        val styling = tab == R.id.nav_look || tab == R.id.nav_colors
+        val styling = currentTab == R.id.nav_look || currentTab == R.id.nav_colors
         // Hidden still shows a small preview on Look and Colors, where you need to see your changes.
         val size = Prefs.previewSize(this).let { if (it == "hidden" && styling) "small" else it }
         val frame = findViewById<View>(R.id.previewFrame)
