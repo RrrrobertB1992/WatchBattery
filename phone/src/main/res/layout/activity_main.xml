@@ -53,6 +53,7 @@
 
     <!-- Live preview of the widget -->
     <FrameLayout
+        android:id="@+id/previewFrame"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
@@ -503,6 +504,48 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:max="100" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView style="@style/Card">
+                    <LinearLayout style="@style/CardBody">
+                        <TextView style="@style/CardTitle" android:text="PREVIEW AT THE TOP" />
+
+                        <com.google.android.material.button.MaterialButtonToggleGroup
+                            android:id="@+id/rgPreviewSize"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnPreviewFull"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Full" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnPreviewSmall"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Small" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnPreviewHidden"
+                                style="?attr/materialButtonOutlinedStyle"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Hidden" />
+                        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                        <TextView
+                            style="@style/Hint"
+                            android:layout_marginTop="6dp"
+                            android:text="The widget preview above the tabs. Hidden removes it everywhere except Look and Colors, where a small one stays so you can see your changes." />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
