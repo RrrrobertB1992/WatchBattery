@@ -8,7 +8,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # lets the tag job attach APKs to a release
+  contents: write         # lets the tag job attach APKs to a release
+  pull-requests: write    # lets pull request builds comment the APK link
 
 jobs:
   build:
@@ -48,6 +49,7 @@ jobs:
           cp wear/build/outputs/apk/debug/wear-debug.apk dist/WatchBattery-watch.apk
 
       - uses: actions/upload-artifact@v7
+        id: upload
         with:
           name: WatchBattery-APKs
           path: dist/*.apk
@@ -57,3 +59,21 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: dist/*.apk
+
+      - name: Comment the APK link on the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true   # a missing token (for example a bot's PR) must never fail the build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- apk-link -->'
+          body=$(printf '%s\n**Test build ready** (commit %s)\n\n[Download WatchBattery-APKs](%s), a zip with the phone and watch APKs. You need to be signed in to GitHub.\n\nThis comment updates with each new push.' "$marker" "${SHA:0:7}" "$ARTIFACT_URL")
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --jq "[.[] | select(.body | contains(\"$marker\")) | .id] | first // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body"
+          fi
