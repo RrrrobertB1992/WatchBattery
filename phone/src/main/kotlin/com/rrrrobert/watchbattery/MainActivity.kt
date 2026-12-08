@@ -434,6 +434,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private var usageExpanded = false
+
     private fun updateUsage() {
         val card = findViewById<View>(R.id.cardUsage)
         card.visibility = if (historyDevice == "watch") View.VISIBLE else View.GONE
@@ -457,7 +459,13 @@ class MainActivity : AppCompatActivity() {
         val dp = resources.displayMetrics.density
         val accent = com.google.android.material.color.MaterialColors.getColor(card, androidx.appcompat.R.attr.colorPrimary)
         val track = com.google.android.material.color.MaterialColors.getColor(card, com.google.android.material.R.attr.colorSurfaceVariant)
-        val max = minOf(u.names.size, 10)
+        val collapsedCount = 5
+        val more = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnUsageMore)
+        val canExpand = u.names.size > collapsedCount
+        more.visibility = if (canExpand) View.VISIBLE else View.GONE
+        more.text = if (usageExpanded) "Show fewer" else "Show all ${u.names.size}"
+        more.setOnClickListener { usageExpanded = !usageExpanded; updateUsage() }
+        val max = if (usageExpanded || !canExpand) u.names.size else collapsedCount
         for (i in 0 until max) {
             val pct = u.mah[i] / u.capacity * 100f
             val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, (6 * dp).toInt(), 0, 0) }
